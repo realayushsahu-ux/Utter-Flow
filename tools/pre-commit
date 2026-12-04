@@ -1,0 +1,22 @@
+#!/bin/sh
+# Utter safety check: blocks commits that contain keys, emails or private files.
+fail=0
+files=$(git diff --cached --name-only --diff-filter=ACM)
+for f in $files; do
+  case "$f" in
+    *settings.json|*history.db|*.db|*.env|.env*|*.key|*.pem|*.wav|*.mp3|*.npy)
+      echo "BLOCKED: private file staged: $f"; fail=1 ;;
+  esac
+done
+added=$(git diff --cached -U0 --no-color -- . ':(exclude)tools/pre-commit' | grep '^+' | grep -v '^+++')
+if echo "$added" | grep -E -q 'gsk_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}'; then
+  echo "BLOCKED: an API key / token is in the staged changes"; fail=1
+fi
+if echo "$added" | grep -E -i -q '[a-z0-9._%+-]+@(gmail|yahoo|outlook|hotmail|icloud|proton)\.'; then
+  echo "BLOCKED: a personal email address is in the staged changes"; fail=1
+fi
+if [ $fail -ne 0 ]; then
+  echo "Commit stopped to protect private data. Remove it and try again."
+  exit 1
+fi
+exit 0

@@ -1,0 +1,139 @@
+"""Speech-to-text engines: local faster-whisper (free, offline) or Groq cloud (fastest)."""
+from __future__ import annotations
+
+import io
+import os
+import threading
+import wave
+
+import numpy as np
+import requests
+
+from .audio import SAMPLE_RATE
+
+
+class Transcriber:
+    def __init__(self) -> None:
+        self._model = None
+        self._model_name = None
+        self._lock = threading.Lock()
+        self.loading = False
+
+    # ------------------------------------------------------------ local
+    def load_local(self, name: str) -> None:
+        with self._lock:
+            if self._model is not None and self._model_name == name:
+                return
+            self.loading = True
+            try:
+                from faster_whisper import WhisperModel
+                threads = max(1, (os.cpu_count() or 4))
+                try:
+                    self._model = WhisperModel(name, device="cuda", compute_type="float16")
+                except Exception:
+                    self._model = WhisperModel(name, device="cpu", compute_type="int8", cpu_threads=threads)
+                self._model_name = name
+                # warm-up so the first real dictation is fast
+                list(self._model.transcribe(np.zeros(SAMPLE_RATE, np.float32), beam_size=1)[0])
+            finally:
+                self.loading = False
+
+    def _local(self, audio: np.ndarray, s) -> str:
+        self.load_local(s.local_model)
+        lang = whisper_lang(s)
+        prompt = _prompt(s)
+        segments, _info = self._model.transcribe(
+            audio,
+            language=lang,
+            beam_size=1,
+            vad_filter=False,
+            condition_on_previous_text=False,
+            initial_prompt=prompt or None,
+            without_timestamps=True,
+        )
+        return " ".join(seg.text.strip() for seg in segments).strip()
+
+    # ------------------------------------------------------------ groq
+    def _groq(self, audio: np.ndarray, s) -> str:
+        if not s.groq_api_key:
+            raise RuntimeError("Add your Groq API key in Settings")
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(SAMPLE_RATE)
+            w.writeframes((np.clip(audio, -1, 1) * 32767).astype(np.int16).tobytes())
+        data = {"model": s.groq_model, "response_format": "json", "temperature": "0"}
+        if whisper_lang(s):
+            data["language"] = whisper_lang(s)
+        p = _prompt(s)
+        if p:
+            data["prompt"] = p[:800]
+        r = requests.post(
+            "https://api.groq.com/openai/v1/audio/transcriptions",
+            headers={"Authorization": f"Bearer {s.groq_api_key}"},
+            files={"file": ("audio.wav", buf.getvalue(), "audio/wav")},
+            data=data, timeout=30)
+        if r.status_code != 200:
+            raise RuntimeError(f"Groq error {r.status_code}: {r.text[:150]}")
+        return r.json().get("text", "").strip()
+
+    # ------------------------------------------------------------ public
+    def transcribe(self, audio: np.ndarray, s) -> str:
+        if audio.size < SAMPLE_RATE * 0.25:
+            return ""
+        # trim near-silent audio quickly
+        if float(np.max(np.abs(audio))) < 0.01:
+            return ""
+        audio = trim_silence(audio)
+        if s.engine == "groq" and s.groq_api_key:
+            try:
+                return self._groq(audio, s)
+            except requests.RequestException:
+                return self._local(audio, s)  # offline fallback
+        return self._local(audio, s)
+
+
+def trim_silence(audio: np.ndarray, frame: int = 320) -> np.ndarray:
+    """Cut leading/trailing silence (fast energy gate; keeps 200 ms padding)."""
+    n = len(audio) // frame
+    if n < 3:
+        return audio
+    rms = np.sqrt(np.mean(audio[: n * frame].reshape(n, frame) ** 2, axis=1))
+    thr = max(0.006, float(np.percentile(rms, 20)) * 2.5)
+    voiced = np.where(rms > thr)[0]
+    if voiced.size == 0:
+        return audio
+    a = max(0, (voiced[0] - 10) * frame)
+    b = min(len(audio), (voiced[-1] + 11) * frame)
+    return audio[a:b]
+
+
+def whisper_lang(s):
+    """'hinglish' = Hindi audio model (so Hindi is never translated to English)."""
+    if s.language == "auto":
+        return None
+    return "hi" if s.language == "hinglish" else s.language
+
+
+HINGLISH_HINT = "Haan, main kal office aaunga. Okay, let's meet at 6 pm, theek hai?"
+ENGLISH_HINT = "Hello, how are you? I'm doing well, thanks."
+
+
+def _prompt(s) -> str:
+    """Style hint for Whisper: it copies the script, language mix and punctuation of the prompt.
+    Written as natural speech (never labels like 'Vocabulary:', which Whisper can echo back)."""
+    base = HINGLISH_HINT if s.language in ("auto", "hinglish", "hi") else ENGLISH_HINT
+    words = ["Utter"] + list(s.dictionary) + list(s.replacements.values())
+    return base + " " + ", ".join(words[:60]) + "."
+
+
+HALLUCINATIONS = {
+    "thank you.", "thanks for watching!", "thank you for watching.", "you", ".",
+    "thanks for watching.", "bye.", "subscribe.", "utter.",
+    HINGLISH_HINT.lower(), ENGLISH_HINT.lower(),
+}
+
+
+def is_hallucination(text: str) -> bool:
+    return text.strip().lower() in HALLUCINATIONS

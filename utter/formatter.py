@@ -1,0 +1,120 @@
+"""Turns raw speech text into clean, ready-to-send text."""
+from __future__ import annotations
+
+import re
+
+FILLERS = r"\b(?:u+m+|u+h+m*|e+r+m+|a+h+|h+m+|mm+|uh-huh)\b"
+_FILLER_RE = re.compile(r"[,\s]*" + FILLERS + r"[,.]?", re.IGNORECASE)
+_SCRATCH_RE = re.compile(r"[,.]?\s*\b(?:scratch that|delete that)\b[,.!]?", re.IGNORECASE)
+_NEWPARA_RE = re.compile(r"[,.]?\s*\bnew paragraph\b[,.]?\s*", re.IGNORECASE)
+_NEWLINE_RE = re.compile(r"[,.]?\s*\b(?:new line|next line)\b[,.]?\s*", re.IGNORECASE)
+_SENT_END = re.compile(r"(?<=[.!?])\s+")
+
+
+def remove_fillers(text: str) -> str:
+    out = _FILLER_RE.sub(" ", text)
+    out = re.sub(r"\b(\w+)( \1\b)+", r"\1", out, flags=re.IGNORECASE)  # "the the" -> "the"
+    return out
+
+
+def apply_scratch(text: str) -> str:
+    """'I'll be there at 5. Scratch that. I'll be there at 6.' -> 'I'll be there at 6.'"""
+    while True:
+        m = _SCRATCH_RE.search(text)
+        if not m:
+            return text
+        before, after = text[: m.start()], text[m.end():]
+        parts = _SENT_END.split(before.strip())
+        kept = " ".join(parts[:-1]) if len(parts) > 1 else ""
+        text = (kept + " " + after.lstrip()).strip()
+
+
+def apply_newlines(text: str) -> str:
+    text = _NEWPARA_RE.sub("\n\n", text)
+    text = _NEWLINE_RE.sub("\n", text)
+    # capitalise the start of each new line
+    return re.sub(r"(\n+)([a-z])", lambda m: m.group(1) + m.group(2).upper(), text)
+
+
+def apply_replacements(text: str, replacements: dict) -> str:
+    for wrong, right in sorted(replacements.items(), key=lambda kv: -len(kv[0])):
+        if wrong.strip():
+            text = re.sub(r"(?<!\w)" + re.escape(wrong.strip()) + r"(?!\w)", right, text, flags=re.IGNORECASE)
+    return text
+
+
+def apply_dictionary_case(text: str, words: list) -> str:
+    """Force the exact spelling/case of dictionary words (e.g. 'openai' -> 'OpenAI')."""
+    for w in words:
+        w = w.strip()
+        if w:
+            text = re.sub(r"(?<!\w)" + re.escape(w) + r"(?!\w)", w, text, flags=re.IGNORECASE)
+    return text
+
+
+def match_snippet(text: str, snippets: dict) -> str | None:
+    norm = re.sub(r"[^\w\s]", "", text).strip().lower()
+    for trigger, expansion in snippets.items():
+        if norm == re.sub(r"[^\w\s]", "", trigger).strip().lower():
+            return expansion
+    return None
+
+
+def expand_inline_snippets(text: str, snippets: dict) -> str:
+    for trigger, expansion in sorted(snippets.items(), key=lambda kv: -len(kv[0])):
+        if trigger.strip():
+            text = re.sub(r"(?<!\w)" + re.escape(trigger.strip()) + r"(?!\w)",
+                          lambda _m, e=expansion: e, text, flags=re.IGNORECASE)
+    return text
+
+
+def tidy(text: str) -> str:
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r" *\n *", "\n", text)
+    text = re.sub(r"\s+([,.!?;:])", r"\1", text)
+    text = re.sub(r"([,;])(?=[^\s\d])", r"\1 ", text)
+    text = re.sub(r",\s*([.!?])", r"\1", text)
+    text = re.sub(r"^[,.\s]+", "", text)
+    text = re.sub(r"([.!?])\s+([a-z])", lambda m: m.group(1) + " " + m.group(2).upper(), text)
+    text = re.sub(r"\bi\b", "I", text)
+    text = re.sub(r"\bi'(m|ll|ve|d)\b", lambda m: "I'" + m.group(1), text)
+    text = text.strip()
+    if text and text[0].islower():
+        text = text[0].upper() + text[1:]
+    return text
+
+
+def apply_style(text: str, style: str) -> str:
+    if not text:
+        return text
+    if style == "casual":
+        # keep caps, drop the final period of short messages
+        if text.endswith(".") and not text.endswith("..") and text.count(".") == 1:
+            text = text[:-1]
+    elif style == "very_casual":
+        text = re.sub(r"(?<![.\d])\.(?=\s|$)", "", text)   # no full stops
+        text = text.replace("!", "")
+        text = "".join(ch.lower() if i == 0 or text[i - 2:i] in (". ", "? ", "\n") else ch
+                       for i, ch in enumerate(text))
+        text = text[0].lower() + text[1:]
+    return text.strip()
+
+
+def format_text(raw: str, s, style: str = "formal") -> str:
+    text = raw.strip()
+    if not text:
+        return ""
+    snip = match_snippet(text, s.snippets)
+    if snip is not None:
+        return snip
+    if s.voice_commands:
+        text = apply_scratch(text)
+    if s.remove_fillers:
+        text = remove_fillers(text)
+    if s.voice_commands:
+        text = apply_newlines(text)
+    text = apply_replacements(text, s.replacements)
+    text = apply_dictionary_case(text, s.dictionary)
+    text = apply_style(tidy(text), style)
+    # snippets last so links/emails inside them are never re-punctuated
+    return expand_inline_snippets(text, s.snippets)

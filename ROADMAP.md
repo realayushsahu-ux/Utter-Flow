@@ -1,0 +1,67 @@
+# Utter roadmap: 7 days × 7 improvements
+
+Each item is one small, real, tested change = one commit + push.
+`[ ]` to do · `[x]` done · `[~]` skipped (reason written next to it)
+
+## Day 1: Reliability
+- [ ] 1. Add pytest unit tests for `utter/formatter.py` (fillers, scratch that, new line, replacements, snippets, styles, URLs/emails stay intact)
+- [ ] 2. Add tests for `hotkey.parse_combo`/`norm` and `transcriber.trim_silence`
+- [ ] 3. Rotate `utter.log` when it passes 1 MB (keep one `.old` copy)
+- [ ] 4. Groq: retry once on timeout / 5xx before falling back to the local model
+- [ ] 5. Clear pill message when the Groq key is rejected (401): "Groq key is wrong - check Settings"
+- [ ] 6. Groq rate limit (429): fall back to local model and show "Groq busy - using offline model"
+- [ ] 7. Tray menu item "Open log folder"
+
+## Day 2: Dictation quality
+- [ ] 8. Optional spoken punctuation ("comma", "full stop", "question mark", "exclamation mark") with a Settings toggle, off by default
+- [ ] 9. Voice command "bullet point" starts a "- " list line
+- [ ] 10. Add a space before the text when dictating again in the same app within 60 seconds, so sentences don't stick together
+- [ ] 11. History: "Add to dictionary" button per item (pick a word, add a replacement)
+- [ ] 12. Drop a trailing hallucinated "Thank you." / "Thanks for watching." at the end of long clips
+- [ ] 13. Style page: let the user add their own app names (process names) to each category
+- [ ] 14. Hinglish spelling tidy-up map (e.g. "nahin"→"nahi", "haan ji" kept) behind a toggle, with tests
+
+## Day 3: Everyday UX
+- [ ] 15. Hotkey to paste the last dictation again (default Alt+Shift+Z, changeable)
+- [ ] 16. History: show the raw transcript on hover/expand next to the cleaned text
+- [ ] 17. Home: a 7-day words bar chart under the stats
+- [ ] 18. Pill: show an elapsed-time counter in hands-free mode
+- [ ] 19. Setting for pill position (bottom centre / top centre)
+- [ ] 20. Dark theme for the main window, following Windows' app theme
+- [ ] 21. Home: "How to use" cards for new users (hold, hands-free, command mode), dismissible
+
+## Day 4: Features
+- [ ] 22. Export history to CSV and Markdown
+- [ ] 23. Import / export dictionary, replacements and snippets as JSON
+- [ ] 24. Snippet variables: {date}, {time}, {day}
+- [ ] 25. Command Mode quick presets list in Settings ("make shorter", "fix grammar", "translate to English"…)
+- [ ] 26. Quiet-voice boost: normalise very quiet recordings before transcription
+- [ ] 27. Setting for maximum recording length (default 6 min)
+- [ ] 28. Suggest dictionary words: names the user often dictates that Whisper spells inconsistently
+
+## Day 5: Speed
+- [ ] 29. Log time per stage (record, upload, AI cleanup, paste) and show the average in Settings
+- [ ] 30. Reuse one HTTP connection (requests.Session) for all Groq calls
+- [ ] 31. 300 ms pre-roll buffer so the first word is never cut off
+- [ ] 32. Skip AI cleanup when the text is already clean (short, no fillers/corrections)
+- [ ] 33. Lazy-import faster-whisper so the app starts faster when Groq is used
+- [ ] 34. Free the local model's memory after 15 minutes of Groq-only use
+- [ ] 35. Measure startup time and log it
+
+## Day 6: Packaging
+- [ ] 36. Version number + About section in Settings
+- [ ] 37. CHANGELOG.md (backfilled from git history)
+- [ ] 38. GitHub Actions workflow running pyflakes + pytest on windows-latest
+- [ ] 39. Check GitHub releases for a newer version and show a small "Update available" note
+- [ ] 40. Inno Setup script (`installer.iss`) for a proper Windows installer
+- [ ] 41. Fix/verify `Build Utter.exe.bat` (PyInstaller) and document it
+- [ ] 42. SECURITY.md: where the API key is stored and how to remove it
+
+## Day 7: Polish & docs
+- [ ] 43. Refresh README screenshots (script in `tools/screenshots.py`, demo data only)
+- [ ] 44. "Reset to defaults" button in Settings (keeps history unless asked)
+- [ ] 45. Friendly microphone-blocked message linking to Windows microphone privacy settings
+- [ ] 46. Tooltips for every setting
+- [ ] 47. CONTRIBUTING.md (setup, tests, code style)
+- [ ] 48. Settings: "Test dictation" box to try Utter without switching apps
+- [ ] 49. Final pass: run all tests, update README feature list and roadmap summary

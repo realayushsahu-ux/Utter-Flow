@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+.venv/
+.env
+*.log
+
+# never commit private data
+settings.json
+history.db
+*.db
+*.wav
+*.mp3
+*.npy
+*.key
+*.pem
+secrets*
