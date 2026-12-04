@@ -2,15 +2,48 @@
 from __future__ import annotations
 
 import ctypes
+import ctypes.wintypes as wt
 import math
 import time
+import uuid
 
-from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen
+from PySide6.QtCore import QPoint, QPointF, QRectF, Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QCursor, QFont, QLinearGradient, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QApplication, QWidget
 
 W, H = 420, 84
 N_BARS = 15
+
+# ---------------------------------------------------------------- virtual desktops
+_vdm = None
+
+
+def _on_current_desktop(hwnd: int) -> bool:
+    """IVirtualDesktopManager::IsWindowOnCurrentVirtualDesktop (documented Windows API).
+    Returns True when unsure, so a failure never hides the pill."""
+    global _vdm
+    try:
+        if _vdm is None:
+            ole = ctypes.windll.ole32
+            ole.CoInitialize(None)
+            clsid = ctypes.c_buffer(uuid.UUID("aa509086-5ca9-4c25-8f95-589d3c07b48a").bytes_le, 16)
+            iid = ctypes.c_buffer(uuid.UUID("a5cd92ff-29be-454c-8d04-d82879fb3f1b").bytes_le, 16)
+            p = ctypes.c_void_p()
+            if ole.CoCreateInstance(clsid, None, 1 | 4, iid, ctypes.byref(p)) != 0 or not p.value:
+                _vdm = False
+                return True
+            vtbl = ctypes.cast(ctypes.cast(p, ctypes.POINTER(ctypes.c_void_p))[0], ctypes.POINTER(ctypes.c_void_p))
+            fn = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, wt.HWND, ctypes.POINTER(wt.BOOL))(vtbl[3])
+            _vdm = (p, fn)
+        if not _vdm:
+            return True
+        p, fn = _vdm
+        res = wt.BOOL(1)
+        if fn(p, hwnd, ctypes.byref(res)) != 0:
+            return True
+        return bool(res.value)
+    except Exception:
+        return True
 
 
 class Overlay(QWidget):
@@ -42,6 +75,9 @@ class Overlay(QWidget):
         self._place()
         self.show()
         self._no_activate()
+        # watchdog: if anything hides or covers the pill, bring it back within ~1.5 s
+        self._guard = QTimer(self, interval=1500, timeout=self._watchdog)
+        self._guard.start()
 
     # ---------------------------------------------------------------- window
     def _no_activate(self) -> None:
@@ -54,8 +90,31 @@ class Overlay(QWidget):
             pass
 
     def _place(self) -> None:
-        g = QApplication.primaryScreen().availableGeometry()
-        self.move(g.center().x() - W // 2, g.bottom() - H - 4)
+        # the screen you're working on (mouse), not always the primary one
+        screen = QApplication.screenAt(QCursor.pos()) or QApplication.primaryScreen()
+        g = screen.availableGeometry()
+        pos = QPoint(g.center().x() - W // 2, g.bottom() - H - 4)
+        if self.pos() != pos:
+            self.move(pos)
+
+    def bring_to_front(self) -> None:
+        """Make sure the pill is really on screen: shown, on this virtual desktop, above other windows.
+        Windows sometimes drops 'always on top' windows behind others (fullscreen apps, other topmost
+        windows, Explorer restarts, virtual-desktop switches), so we re-assert it."""
+        try:
+            if not self.isVisible():
+                self.show()
+                self._no_activate()
+            hwnd = int(self.winId())
+            if not _on_current_desktop(hwnd):
+                self.hide()          # re-showing moves a window to the current virtual desktop
+                self.show()
+                self._no_activate()
+            SWP_NOSIZE, SWP_NOMOVE, SWP_NOACTIVATE, SWP_SHOWWINDOW = 0x1, 0x2, 0x10, 0x40
+            ctypes.windll.user32.SetWindowPos(hwnd, -1, 0, 0, 0, 0,   # -1 = HWND_TOPMOST
+                                              SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE | SWP_SHOWWINDOW)
+        except Exception:
+            pass
 
     # ---------------------------------------------------------------- api
     def set_level(self, v: float) -> None:
@@ -70,12 +129,21 @@ class Overlay(QWidget):
             self.levels = [0.0] * N_BARS
         self.state = state
         self._place()
+        self.bring_to_front()
         self.update()
 
     def flash(self, text: str, kind: str = "info", ms: int = 2200) -> None:
         self.message, self.msg_kind = text, kind
         self.state = "message"
+        self._place()
+        self.bring_to_front()
         self._msg_timer.start(ms)
+
+    def _watchdog(self) -> None:
+        if self.state == "idle" and not self.show_idle:
+            return
+        self._place()
+        self.bring_to_front()
 
     # ---------------------------------------------------------------- geometry
     def _target(self) -> tuple[float, float]:
