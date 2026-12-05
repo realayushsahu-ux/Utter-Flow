@@ -36,6 +36,18 @@ def rotate_log(path=None, max_bytes: int = LOG_MAX_BYTES) -> bool:
     return False
 
 
+def friendly_error(e: Exception) -> str:
+    """Short pill message instead of a raw technical error."""
+    status = getattr(e, "status", None)
+    if status is None:
+        status = getattr(getattr(e, "response", None), "status_code", None)
+    if status == 401:
+        return "Groq key is wrong - check Settings"
+    if status == 429:
+        return "Groq limit reached - try again soon"
+    return str(e)[:80]
+
+
 def log(msg: str) -> None:
     try:
         rotate_log()
@@ -275,7 +287,7 @@ class UtterApp:
                               "app": system.friendly_app(ctx[0], ctx[1])})
         except Exception as e:
             log("process error: " + traceback.format_exc())
-            self.b.failed.emit(str(e)[:80])
+            self.b.failed.emit(friendly_error(e))
 
     def _done(self, r: dict) -> None:
         self.busy = False
