@@ -79,3 +79,19 @@ def test_wrong_key_is_not_retried(setup):
         t.transcribe(audio, s)
     assert e.value.status == 401
     assert calls == {"post": 1, "local": 0}
+
+
+def test_rate_limit_falls_back_to_local_with_notice(setup):
+    s, t, calls, audio, mp = setup
+    _script(mp, calls, [FakeResp(429)])
+    assert t.transcribe(audio, s) == "offline text"
+    assert calls == {"post": 1, "local": 1}
+    assert t.last_notice == "Groq busy - using offline model"
+
+
+def test_notice_cleared_on_next_success(setup):
+    s, t, calls, audio, mp = setup
+    _script(mp, calls, [FakeResp(429), FakeResp(200, "back online")])
+    t.transcribe(audio, s)
+    assert t.transcribe(audio, s) == "back online"
+    assert t.last_notice == ""

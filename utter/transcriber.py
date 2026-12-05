@@ -14,6 +14,7 @@ from .audio import SAMPLE_RATE
 
 
 RETRY_DELAY = 0.3
+BUSY_NOTICE = "Groq busy - using offline model"
 
 
 class GroqHTTPError(RuntimeError):
@@ -28,6 +29,7 @@ class Transcriber:
         self._model_name = None
         self._lock = threading.Lock()
         self.loading = False
+        self.last_notice = ""        # short pill note about the last transcription, if any
 
     # ------------------------------------------------------------ local
     def load_local(self, name: str) -> None:
@@ -90,6 +92,7 @@ class Transcriber:
 
     # ------------------------------------------------------------ public
     def transcribe(self, audio: np.ndarray, s) -> str:
+        self.last_notice = ""
         if audio.size < SAMPLE_RATE * 0.25:
             return ""
         # trim near-silent audio quickly
@@ -103,6 +106,9 @@ class Transcriber:
                 except (requests.Timeout, requests.ConnectionError):
                     pass
                 except GroqHTTPError as e:
+                    if e.status == 429:        # rate limited -> go offline right away
+                        self.last_notice = BUSY_NOTICE
+                        return self._local(audio, s)
                     if e.status < 500:
                         raise                  # wrong key, bad request... retrying won't help
                 if attempt == 0:

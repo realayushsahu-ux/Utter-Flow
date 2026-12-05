@@ -284,7 +284,8 @@ class UtterApp:
                     final = formatter.apply_style(formatter.apply_dictionary_case(final, s.dictionary), style)
             log(f"[{mode}] {ctx[0]} {seconds:.1f}s audio, stt {t1 - t0:.2f}s, total {time.time() - t0:.2f}s")
             self.b.done.emit({"raw": raw, "final": final, "seconds": seconds, "mode": mode,
-                              "app": system.friendly_app(ctx[0], ctx[1])})
+                              "app": system.friendly_app(ctx[0], ctx[1]),
+                              "notice": self.transcriber.last_notice})
         except Exception as e:
             log("process error: " + traceback.format_exc())
             self.b.failed.emit(friendly_error(e))
@@ -302,7 +303,10 @@ class UtterApp:
             self.qapp.clipboard().setText(text)
             self.overlay.flash("Copied - press Ctrl+V to paste", "info", 3000)
         else:
-            self.overlay.set_state("idle", "dictate")
+            if r.get("notice"):
+                self.overlay.flash(r["notice"], "info", 2500)
+            else:
+                self.overlay.set_state("idle", "dictate")
         self.history.add(r["app"], r["mode"], r["raw"], text, r["seconds"])
         if self.window.isVisible() and self.window.stack.currentIndex() == 0:
             self.window.home.refresh()
