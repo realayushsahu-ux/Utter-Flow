@@ -7,7 +7,7 @@ Each item is one small, real, tested change = one commit + push.
 - [x] 1. Add pytest unit tests for `utter/formatter.py` (fillers, scratch that, new line, replacements, snippets, styles, URLs/emails stay intact)
 - [x] 2. Add tests for `hotkey.parse_combo`/`norm` and `transcriber.trim_silence`
 - [x] 3. Rotate `utter.log` when it passes 1 MB (keep one `.old` copy)
-- [ ] 4. Groq: retry once on timeout / 5xx before falling back to the local model
+- [x] 4. Groq: retry once on timeout / 5xx before falling back to the local model
 - [ ] 5. Clear pill message when the Groq key is rejected (401): "Groq key is wrong - check Settings"
 - [ ] 6. Groq rate limit (429): fall back to local model and show "Groq busy - using offline model"
 - [ ] 7. Tray menu item "Open log folder"

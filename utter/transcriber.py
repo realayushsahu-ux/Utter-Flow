@@ -4,12 +4,22 @@ from __future__ import annotations
 import io
 import os
 import threading
+import time
 import wave
 
 import numpy as np
 import requests
 
 from .audio import SAMPLE_RATE
+
+
+RETRY_DELAY = 0.3
+
+
+class GroqHTTPError(RuntimeError):
+    def __init__(self, status: int, body: str = "") -> None:
+        super().__init__(f"Groq error {status}: {body}")
+        self.status = status
 
 
 class Transcriber:
@@ -75,7 +85,7 @@ class Transcriber:
             files={"file": ("audio.wav", buf.getvalue(), "audio/wav")},
             data=data, timeout=30)
         if r.status_code != 200:
-            raise RuntimeError(f"Groq error {r.status_code}: {r.text[:150]}")
+            raise GroqHTTPError(r.status_code, r.text[:150])
         return r.json().get("text", "").strip()
 
     # ------------------------------------------------------------ public
@@ -87,10 +97,17 @@ class Transcriber:
             return ""
         audio = trim_silence(audio)
         if s.engine == "groq" and s.groq_api_key:
-            try:
-                return self._groq(audio, s)
-            except requests.RequestException:
-                return self._local(audio, s)  # offline fallback
+            for attempt in range(2):          # one quick retry for network blips / Groq hiccups
+                try:
+                    return self._groq(audio, s)
+                except (requests.Timeout, requests.ConnectionError):
+                    pass
+                except GroqHTTPError as e:
+                    if e.status < 500:
+                        raise                  # wrong key, bad request... retrying won't help
+                if attempt == 0:
+                    time.sleep(RETRY_DELAY)
+            return self._local(audio, s)      # still failing -> offline fallback
         return self._local(audio, s)
 
 
