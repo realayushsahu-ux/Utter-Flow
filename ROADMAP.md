@@ -10,7 +10,7 @@ Each item is one small, real, tested change = one commit + push.
 - [x] 4. Groq: retry once on timeout / 5xx before falling back to the local model
 - [x] 5. Clear pill message when the Groq key is rejected (401): "Groq key is wrong - check Settings"
 - [x] 6. Groq rate limit (429): fall back to local model and show "Groq busy - using offline model"
-- [ ] 7. Tray menu item "Open log folder"
+- [x] 7. Tray menu item "Open log folder"
 
 ## Day 2: Dictation quality
 - [ ] 8. Optional spoken punctuation ("comma", "full stop", "question mark", "exclamation mark") with a Settings toggle, off by default

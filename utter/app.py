@@ -6,7 +6,8 @@ import threading
 import time
 import traceback
 
-from PySide6.QtCore import QObject, QTimer, Signal
+from PySide6.QtCore import QObject, QTimer, QUrl, Signal
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
 from . import ai, audio, formatter, system
@@ -46,6 +47,17 @@ def friendly_error(e: Exception) -> str:
     if status == 429:
         return "Groq limit reached - try again soon"
     return str(e)[:80]
+
+
+def open_log_folder(folder=None, opener=None) -> bool:
+    """Open the folder holding utter.log in Explorer (creating it if needed)."""
+    folder = folder or LOG.parent
+    opener = opener or QDesktopServices.openUrl
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        return bool(opener(QUrl.fromLocalFile(str(folder))))
+    except Exception:
+        return False
 
 
 def log(msg: str) -> None:
@@ -168,6 +180,7 @@ class UtterApp:
         m.addAction("Open Utter", self.show_window)
         m.addSeparator()
         self.pause_action = m.addAction("Pause Utter", self._toggle_pause)
+        m.addAction("Open log folder", lambda: open_log_folder())
         m.addSeparator()
         m.addAction("Quit Utter", self.quit)
         self.tray.setContextMenu(m)
