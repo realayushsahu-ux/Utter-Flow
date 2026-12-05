@@ -21,10 +21,24 @@ from .ui.theme import QSS
 
 MAX_SECONDS = 6 * 60
 LOG = APP_DIR / "utter.log"
+LOG_MAX_BYTES = 1_000_000
+
+
+def rotate_log(path=None, max_bytes: int = LOG_MAX_BYTES) -> bool:
+    """When the log passes max_bytes, move it to utter.log.old (replacing the previous one)."""
+    path = path or LOG
+    try:
+        if path.exists() and path.stat().st_size > max_bytes:
+            path.replace(path.with_name(path.name + ".old"))
+            return True
+    except Exception:
+        pass
+    return False
 
 
 def log(msg: str) -> None:
     try:
+        rotate_log()
         with open(LOG, "a", encoding="utf-8") as f:
             f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + msg + "\n")
     except Exception:
