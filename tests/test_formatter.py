@@ -1,0 +1,141 @@
+"""Unit tests for utter.formatter (demo text only)."""
+from types import SimpleNamespace
+
+import pytest
+
+from utter import formatter as f
+
+
+def settings(**over):
+    base = dict(
+        snippets={"my link": "https://example.com/demo?a=1", "sig": "Best, Demo Team"},
+        voice_commands=True,
+        remove_fillers=True,
+        replacements={"gonna": "going to"},
+        dictionary=["OpenAI"],
+    )
+    base.update(over)
+    return SimpleNamespace(**base)
+
+
+# --- fillers -------------------------------------------------------------
+
+def test_fillers_removed():
+    assert f.format_text("um so I was uh thinking we should go", settings()) == \
+        "So I was thinking we should go"
+
+
+def test_repeated_word_collapsed():
+    assert f.format_text("the the cat sat", settings()) == "The cat sat"
+
+
+def test_fillers_kept_when_disabled():
+    out = f.format_text("um hello", settings(remove_fillers=False))
+    assert out.lower().startswith("um")
+
+
+def test_filler_regex_does_not_eat_real_words():
+    assert f.remove_fillers("umbrella and hmmm").startswith("umbrella")
+
+
+# --- scratch that --------------------------------------------------------
+
+def test_scratch_that_drops_previous_sentence():
+    raw = "I'll be there at 5. Scratch that. I'll be there at 6."
+    assert f.format_text(raw, settings()) == "I'll be there at 6."
+
+
+def test_delete_that_keeps_earlier_sentences():
+    raw = "Hi team. The demo is Monday. Delete that. The demo is Tuesday."
+    assert f.format_text(raw, settings()) == "Hi team. The demo is Tuesday."
+
+
+def test_scratch_ignored_without_voice_commands():
+    out = f.format_text("Hello. Scratch that.", settings(voice_commands=False))
+    assert "Scratch that" in out
+
+
+# --- new line / new paragraph -------------------------------------------
+
+def test_new_line_and_paragraph():
+    assert f.format_text("hello new line world new paragraph bye", settings()) == \
+        "Hello\nWorld\n\nBye"
+
+
+def test_next_line_alias():
+    assert f.apply_newlines("one next line two") == "one\nTwo"
+
+
+# --- replacements & dictionary ------------------------------------------
+
+def test_replacements_and_dictionary_case():
+    assert f.format_text("i'm gonna ask openai", settings()) == "I'm going to ask OpenAI"
+
+
+def test_replacement_respects_word_boundaries():
+    assert f.apply_replacements("cat category", {"cat": "dog"}) == "dog category"
+
+
+def test_longest_replacement_wins():
+    reps = {"demo": "X", "demo day": "Launch Day"}
+    assert f.apply_replacements("see you at demo day", reps) == "see you at Launch Day"
+
+
+# --- snippets ------------------------------------------------------------
+
+def test_whole_text_snippet():
+    assert f.format_text("Sig.", settings()) == "Best, Demo Team"
+
+
+def test_inline_snippet_url_stays_intact():
+    assert f.format_text("check my link please", settings()) == \
+        "Check https://example.com/demo?a=1 please"
+
+
+def test_match_snippet_none():
+    assert f.match_snippet("nothing here", {"sig": "x"}) is None
+
+
+# --- URLs / emails -------------------------------------------------------
+
+@pytest.mark.parametrize("token", [
+    "demo@example.com",
+    "https://example.com/path?x=1&y=2",
+    "example.org",
+])
+def test_urls_and_emails_untouched(token):
+    out = f.format_text(f"send it to {token} today", settings())
+    assert token in out
+
+
+# --- styles --------------------------------------------------------------
+
+def test_formal_keeps_punctuation():
+    assert f.format_text("sounds good", settings(), "formal") == "Sounds good"
+    assert f.format_text("Sounds good.", settings(), "formal") == "Sounds good."
+
+
+def test_casual_drops_single_final_period():
+    assert f.format_text("Sounds good.", settings(), "casual") == "Sounds good"
+    assert f.format_text("Sounds good. See you.", settings(), "casual") == \
+        "Sounds good. See you."
+
+
+def test_very_casual_lowercase_no_stops():
+    out = f.format_text("Sounds good! See you soon.", settings(), "very_casual")
+    assert out[0] == "s"
+    assert "." not in out and "!" not in out
+
+
+def test_very_casual_keeps_decimals():
+    assert "3.5" in f.apply_style("Version 3.5 is out.", "very_casual")
+
+
+# --- misc ----------------------------------------------------------------
+
+def test_empty_input():
+    assert f.format_text("   ", settings()) == ""
+
+
+def test_tidy_spacing_and_capital_i():
+    assert f.tidy("hello , i think i'm here . then go") == "Hello, I think I'm here. Then go"

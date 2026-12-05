@@ -4,7 +4,7 @@ Each item is one small, real, tested change = one commit + push.
 `[ ]` to do · `[x]` done · `[~]` skipped (reason written next to it)
 
 ## Day 1: Reliability
-- [ ] 1. Add pytest unit tests for `utter/formatter.py` (fillers, scratch that, new line, replacements, snippets, styles, URLs/emails stay intact)
+- [x] 1. Add pytest unit tests for `utter/formatter.py` (fillers, scratch that, new line, replacements, snippets, styles, URLs/emails stay intact)
 - [ ] 2. Add tests for `hotkey.parse_combo`/`norm` and `transcriber.trim_silence`
 - [ ] 3. Rotate `utter.log` when it passes 1 MB (keep one `.old` copy)
 - [ ] 4. Groq: retry once on timeout / 5xx before falling back to the local model
