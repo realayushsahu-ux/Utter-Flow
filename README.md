@@ -45,7 +45,7 @@ Hold **Ctrl + Win**, talk, let go. Your words appear wherever your cursor is: Wh
 | 🎨 **Style per app** | Formal for email, casual for WhatsApp, chosen automatically from the app you're in |
 | 📖 **Dictionary** | Names and jargon spelt right every time, plus "when I say X, write Y" replacements |
 | ⚡ **Snippets** | Say "my email" → your full address. Great for links, addresses and sign-offs |
-| 🗣️ **Voice commands** | "new line", "new paragraph", "scratch that" |
+| 🗣️ **Voice commands** | "new line", "new paragraph", "bullet point", "scratch that" |
 | 🙌 **Hands-free** | Tap **Space** while holding the shortcut and keep talking without holding keys |
 | 📊 **History & stats** | Searchable history, words dictated, speaking speed, streak, time saved |
 | 🔒 **Private** | Your key and history stay on your PC. Nothing is stored in the cloud |

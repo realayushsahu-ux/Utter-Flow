@@ -610,7 +610,7 @@ class SettingsPage(QWidget):
         l.addWidget(label("General", "H2"))
         for key, title, sub in (
                 ("remove_fillers", "Remove filler words", "Drops um, uh, hmm and repeated words."),
-                ("voice_commands", "Voice commands", "Say \"new line\", \"new paragraph\" or \"scratch that\"."),
+                ("voice_commands", "Voice commands", "Say \"new line\", \"new paragraph\", \"bullet point\" or \"scratch that\"."),
                 ("spoken_punctuation", "Spoken punctuation",
                  "Say \"comma\", \"full stop\", \"question mark\" or \"exclamation mark\"."),
                 ("sounds", "Sounds", "A soft chime when dictation starts and stops."),

@@ -66,6 +66,22 @@ def test_next_line_alias():
     assert f.apply_newlines("one next line two") == "one\nTwo"
 
 
+def test_bullet_point_starts_list_lines():
+    out = f.format_text("shopping list. bullet point milk bullet point eggs", settings())
+    assert out == "Shopping list.\n- Milk\n- Eggs"
+
+
+def test_bullet_point_absorbs_whisper_punctuation_and_new_line():
+    out = f.format_text("Todo, bullet point, call the demo team. New line bullet point send notes.", settings())
+    assert out == "Todo\n- Call the demo team\n- Send notes."  # "new line" eats the "." like before
+
+
+def test_bullet_point_at_start_and_off_without_voice_commands():
+    assert f.format_text("bullet point first item", settings()) == "- First item"
+    off = f.format_text("bullet point first item", settings(voice_commands=False))
+    assert "bullet point" in off.lower()
+
+
 # --- replacements & dictionary ------------------------------------------
 
 def test_replacements_and_dictionary_case():

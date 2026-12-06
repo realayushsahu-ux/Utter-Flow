@@ -8,6 +8,8 @@ _FILLER_RE = re.compile(r"[,\s]*" + FILLERS + r"[,.]?", re.IGNORECASE)
 _SCRATCH_RE = re.compile(r"[,.]?\s*\b(?:scratch that|delete that)\b[,.!]?", re.IGNORECASE)
 _NEWPARA_RE = re.compile(r"[,.]?\s*\bnew paragraph\b[,.]?\s*", re.IGNORECASE)
 _NEWLINE_RE = re.compile(r"[,.]?\s*\b(?:new line|next line)\b[,.]?\s*", re.IGNORECASE)
+# "bullet point" starts a "- " list line; a preceding "new line" merges into it
+_BULLET_RE = re.compile(r"\n?[ \t]*,?[ \t]*\bbullet point\b[,.:]?[ \t]*", re.IGNORECASE)
 _SENT_END = re.compile(r"(?<=[.!?])\s+")
 _SPOKEN_PUNCT = [
     (re.compile(r"\s*[,.!?]?\s*\b(?:" + words + r")\b[,.!?]?", re.IGNORECASE), mark)
@@ -48,8 +50,9 @@ def apply_spoken_punctuation(text: str) -> str:
 def apply_newlines(text: str) -> str:
     text = _NEWPARA_RE.sub("\n\n", text)
     text = _NEWLINE_RE.sub("\n", text)
-    # capitalise the start of each new line
-    return re.sub(r"(\n+)([a-z])", lambda m: m.group(1) + m.group(2).upper(), text)
+    text = _BULLET_RE.sub("\n- ", text)
+    # capitalise the start of each new line (and of each bullet)
+    return re.sub(r"(\n+(?:- )?)([a-z])", lambda m: m.group(1) + m.group(2).upper(), text)
 
 
 def apply_replacements(text: str, replacements: dict) -> str:
