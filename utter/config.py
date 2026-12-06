@@ -50,6 +50,7 @@ class Settings:
     # Text
     remove_fillers: bool = True
     voice_commands: bool = True             # "new line", "new paragraph", "scratch that"
+    spoken_punctuation: bool = False        # "comma", "full stop", "question mark", "exclamation mark"
     ai_polish: bool = False                 # LLM cleanup of self-corrections / grammar
     ai_provider: str = "groq"               # ollama | groq
     ollama_model: str = "qwen2.5:3b"

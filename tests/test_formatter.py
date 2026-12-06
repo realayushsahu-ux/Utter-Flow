@@ -139,3 +139,32 @@ def test_empty_input():
 
 def test_tidy_spacing_and_capital_i():
     assert f.tidy("hello , i think i'm here . then go") == "Hello, I think I'm here. Then go"
+
+
+# --- spoken punctuation ---------------------------------------------------
+
+def test_spoken_punctuation_off_by_default():
+    out = f.format_text("hello comma world", settings())
+    assert "comma" in out
+
+
+def test_spoken_punctuation_words_become_marks():
+    s = settings(spoken_punctuation=True)
+    assert f.format_text("hello comma how are you question mark", s) == "Hello, how are you?"
+    assert f.format_text("we won exclamation mark see you soon full stop", s) == "We won! See you soon."
+
+
+def test_spoken_punctuation_absorbs_whisper_punctuation():
+    s = settings(spoken_punctuation=True)
+    assert f.format_text("Hello, comma, how are you? Question mark.", s) == "Hello, how are you?"
+
+
+def test_spoken_punctuation_does_not_touch_other_words():
+    s = settings(spoken_punctuation=True)
+    assert f.format_text("the commander made a remark", s) == "The commander made a remark"
+
+
+def test_spoken_full_stop_works_with_scratch_that():
+    s = settings(spoken_punctuation=True)
+    out = f.format_text("see you at five full stop scratch that see you at six full stop", s)
+    assert out == "See you at six."

@@ -9,6 +9,15 @@ _SCRATCH_RE = re.compile(r"[,.]?\s*\b(?:scratch that|delete that)\b[,.!]?", re.I
 _NEWPARA_RE = re.compile(r"[,.]?\s*\bnew paragraph\b[,.]?\s*", re.IGNORECASE)
 _NEWLINE_RE = re.compile(r"[,.]?\s*\b(?:new line|next line)\b[,.]?\s*", re.IGNORECASE)
 _SENT_END = re.compile(r"(?<=[.!?])\s+")
+_SPOKEN_PUNCT = [
+    (re.compile(r"\s*[,.!?]?\s*\b(?:" + words + r")\b[,.!?]?", re.IGNORECASE), mark)
+    for words, mark in (
+        (r"question mark", "? "),
+        (r"exclamation (?:mark|point)", "! "),
+        (r"full stop", ". "),
+        (r"comma", ", "),
+    )
+]
 
 
 def remove_fillers(text: str) -> str:
@@ -27,6 +36,13 @@ def apply_scratch(text: str) -> str:
         parts = _SENT_END.split(before.strip())
         kept = " ".join(parts[:-1]) if len(parts) > 1 else ""
         text = (kept + " " + after.lstrip()).strip()
+
+
+def apply_spoken_punctuation(text: str) -> str:
+    """'hello comma how are you question mark' -> 'hello, how are you?'"""
+    for rx, mark in _SPOKEN_PUNCT:
+        text = rx.sub(mark, text)
+    return text
 
 
 def apply_newlines(text: str) -> str:
@@ -107,6 +123,8 @@ def format_text(raw: str, s, style: str = "formal") -> str:
     snip = match_snippet(text, s.snippets)
     if snip is not None:
         return snip
+    if getattr(s, "spoken_punctuation", False):
+        text = apply_spoken_punctuation(text)  # before scratch, so "full stop" ends a sentence
     if s.voice_commands:
         text = apply_scratch(text)
     if s.remove_fillers:
