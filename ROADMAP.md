@@ -17,7 +17,7 @@ Each item is one small, real, tested change = one commit + push.
 - [x] 9. Voice command "bullet point" starts a "- " list line
 - [x] 10. Add a space before the text when dictating again in the same app within 60 seconds, so sentences don't stick together
 - [x] 11. History: "Add to dictionary" button per item (pick a word, add a replacement)
-- [ ] 12. Drop a trailing hallucinated "Thank you." / "Thanks for watching." at the end of long clips
+- [x] 12. Drop a trailing hallucinated "Thank you." / "Thanks for watching." at the end of long clips
 - [ ] 13. Style page: let the user add their own app names (process names) to each category
 - [ ] 14. Hinglish spelling tidy-up map (e.g. "nahin"→"nahi", "haan ji" kept) behind a toggle, with tests
 

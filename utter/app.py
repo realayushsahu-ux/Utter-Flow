@@ -14,7 +14,7 @@ from . import ai, audio, formatter, system
 from .config import APP_DIR, settings
 from .hotkey import HotkeyManager
 from .store import History
-from .transcriber import Transcriber, is_hallucination
+from .transcriber import Transcriber, is_hallucination, strip_trailing_hallucination
 from .ui.logo import app_icon, tray_icon
 from .ui.main_window import MainWindow, pretty_combo
 from .ui.overlay import Overlay
@@ -299,6 +299,7 @@ class UtterApp:
             if not raw or is_hallucination(raw):
                 self.b.failed.emit("quiet")
                 return
+            raw = strip_trailing_hallucination(raw, seconds)
             if s.roman_hindi and ai.has_devanagari(raw):
                 raw = ai.romanize(raw, s)
             style = s.styles.get(ctx[2], "formal")

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import io
 import os
+import re
 import threading
 import time
 import wave
@@ -160,3 +161,20 @@ HALLUCINATIONS = {
 
 def is_hallucination(text: str) -> bool:
     return text.strip().lower() in HALLUCINATIONS
+
+
+LONG_CLIP_SECONDS = 20.0
+_TRAILING_JUNK = re.compile(
+    r"(?<=[.!?।])\s*(?:thank you|thanks|(?:thank you|thanks)(?: so much)? for watching"
+    r"|(?:please )?subscribe)[.!।]*\s*$",
+    re.IGNORECASE,
+)
+
+
+def strip_trailing_hallucination(text: str, seconds: float) -> str:
+    """Whisper often invents a closing "Thank you." / "Thanks for watching." on long clips that end
+    in silence. Drop it when it is its own last sentence after real speech in a clip of 20 s or more."""
+    if seconds < LONG_CLIP_SECONDS or not text:
+        return text
+    m = _TRAILING_JUNK.search(text)
+    return text[:m.start()].rstrip() if m else text
