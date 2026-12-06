@@ -230,15 +230,65 @@ class HomePage(QWidget):
         copy = QPushButton("Copy")
         copy.setObjectName("Ghost")
         copy.clicked.connect(lambda: (QGuiApplication.clipboard().setText(text), copy.setText("Copied")))
+        word = QPushButton("Add word")
+        word.setObjectName("Ghost")
+        word.setToolTip("Select a word in the text, then click to add it to your dictionary")
+        word.clicked.connect(lambda: self._add_word(body.selectedText()))
         dele = QPushButton("Delete")
         dele.setObjectName("Ghost")
         dele.clicked.connect(lambda: (self.app.history.delete(rid), self.refresh()))
         bv = QVBoxLayout()
         bv.addWidget(copy)
+        bv.addWidget(word)
         bv.addWidget(dele)
         bv.addStretch()
         h.addLayout(bv)
         return f
+
+    def _add_word(self, selected: str) -> None:
+        d = AddWordDialog(self, selected)
+        if d.exec() and add_to_dictionary(d.heard.text(), d.write.text()):
+            win = self.window()
+            if hasattr(win, "dictionary"):
+                win.dictionary.refresh()
+
+
+def add_to_dictionary(heard: str, write: str = "") -> str:
+    """Save a word picked from history. With `write` it becomes a replacement (heard -> write),
+    otherwise `heard` is added to the dictionary. Returns "word", "replacement" or "" if nothing was saved."""
+    heard, write = heard.strip().strip(".,!?;:\"'"), write.strip()
+    if not heard:
+        return ""
+    if write and write != heard:
+        settings.s.replacements[heard] = write
+        settings.save()
+        return "replacement"
+    if write:
+        heard = write
+    if heard not in settings.s.dictionary:
+        settings.s.dictionary.append(heard)
+        settings.save()
+    return "word"
+
+
+class AddWordDialog(QDialog):
+    """Pick a word from a dictation: keep its spelling, or tell Utter what to write instead."""
+
+    def __init__(self, parent, selected: str = "") -> None:
+        super().__init__(parent)
+        self.setWindowTitle("Add to dictionary")
+        self.setMinimumWidth(420)
+        v = QVBoxLayout(self)
+        v.addWidget(label("Word or phrase", "H3"))
+        self.heard = QLineEdit(selected.strip(), placeholderText="e.g. cloud code")
+        v.addWidget(self.heard)
+        v.addWidget(label("Write instead (optional)", "H3"))
+        self.write = QLineEdit(placeholderText="e.g. Claude Code - leave empty to just keep this spelling")
+        v.addWidget(self.write)
+        bb = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
+        bb.accepted.connect(self.accept)
+        bb.rejected.connect(self.reject)
+        v.addWidget(bb)
 
 
 class DictionaryPage(QWidget):
