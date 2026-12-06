@@ -240,7 +240,7 @@ class UtterApp:
             return
         self.mode = mode
         proc, title = system.active_app()
-        self.ctx = (proc, title, system.categorize(proc, title))
+        self.ctx = (proc, title, system.categorize(proc, title, settings.s.custom_apps))
         try:
             self.recorder.on_level = self.on_level
             self.recorder.start(settings.s.mic_device)

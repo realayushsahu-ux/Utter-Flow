@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QComboBox, QFrame,
                                QProgressBar, QPushButton, QScrollArea, QStackedWidget, QVBoxLayout, QWidget,
                                QDialog, QDialogButtonBox)
 
-from ..config import CATEGORIES, CATEGORY_LABELS, settings
+from ..config import CATEGORIES, CATEGORY_LABELS, app_key, settings
 from .logo import app_icon, logo_pixmap
 
 LANGUAGES = [("auto", "Auto-detect"), ("hinglish", "Hinglish - Hindi + English mix"), ("en", "English"), ("hi", "Hindi"), ("es", "Spanish"),
@@ -488,6 +488,28 @@ class SnippetsPage(QWidget):
             self.box.addWidget(f)
 
 
+def add_custom_app(cat: str, name: str) -> str:
+    """Put an app (process name) in a category; it leaves any other category. Returns the saved name."""
+    key = app_key(name)
+    if not key or cat not in CATEGORIES:
+        return ""
+    apps = settings.s.custom_apps
+    for c in list(apps):
+        if key in apps[c] and c != cat:
+            apps[c].remove(key)
+    if key not in apps.setdefault(cat, []):
+        apps[cat].append(key)
+    settings.save()
+    return key
+
+
+def remove_custom_app(cat: str, name: str) -> None:
+    apps = settings.s.custom_apps.get(cat, [])
+    if name in apps:
+        apps.remove(name)
+        settings.save()
+
+
 class StylePage(QWidget):
     def __init__(self, app) -> None:
         super().__init__()
@@ -497,6 +519,7 @@ class StylePage(QWidget):
         outer.addWidget(scroll_page(inner))
         lay.addWidget(label("Style", "H1"))
         lay.addWidget(label("Utter sees which app you're in and writes in the right tone for it.", "Muted"))
+        self.chips: dict[str, QHBoxLayout] = {}
         for cat in CATEGORIES:
             f, l = card()
             l.addWidget(label(CATEGORY_LABELS[cat], "H2"))
@@ -505,6 +528,20 @@ class StylePage(QWidget):
                     "email": "Gmail, Outlook, Thunderbird",
                     "other": "Everything else"}[cat]
             l.addWidget(label(apps, "Small"))
+            mine = QHBoxLayout()
+            self.chips[cat] = mine
+            l.addLayout(mine)
+            add = QHBoxLayout()
+            edit = QLineEdit(placeholderText="Add your own app, e.g. figma or signal.exe")
+            btn = QPushButton("Add app")
+            btn.setObjectName("Ghost")
+            go = lambda _=False, c=cat, e=edit: self._add(c, e)
+            btn.clicked.connect(go)
+            edit.returnPressed.connect(go)
+            add.addWidget(edit, 1)
+            add.addWidget(btn)
+            l.addLayout(add)
+            self._chips(cat)
             h = QHBoxLayout()
             grp = QButtonGroup(self)
             for key, name, sub, sample in STYLE_OPTS:
@@ -535,6 +572,34 @@ class StylePage(QWidget):
     def _set(self, cat: str, key: str) -> None:
         settings.s.styles[cat] = key
         settings.save()
+
+    def _add(self, cat: str, edit: QLineEdit) -> None:
+        if add_custom_app(cat, edit.text()):
+            edit.clear()
+            for c in CATEGORIES:        # the app may have moved out of another category
+                self._chips(c)
+
+    def _remove(self, cat: str, name: str) -> None:
+        remove_custom_app(cat, name)
+        self._chips(cat)
+
+    def _chips(self, cat: str) -> None:
+        box = self.chips[cat]
+        while box.count():
+            it = box.takeAt(0)
+            if it.widget():
+                it.widget().deleteLater()
+        names = settings.s.custom_apps.get(cat, [])
+        if not names:
+            return
+        box.addWidget(label("Your apps:", "Small"))
+        for n in names:
+            b = QPushButton(f"{n}  ✕")
+            b.setObjectName("Ghost")
+            b.setToolTip(f"Remove {n} from {CATEGORY_LABELS[cat]}")
+            b.clicked.connect(lambda _=False, c=cat, n=n: self._remove(c, n))
+            box.addWidget(b)
+        box.addStretch()
 
 
 class SettingsPage(QWidget):

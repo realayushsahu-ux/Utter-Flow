@@ -23,6 +23,16 @@ CATEGORY_LABELS = {
     "email": "Email",
     "other": "Everything else",
 }
+
+
+def app_key(name: str) -> str:
+    """Normalise a user-typed app name to a process name: ' Signal.EXE ' -> 'signal'."""
+    n = name.strip().strip('"').lower()
+    if n.endswith(".exe"):
+        n = n[:-4]
+    return n.strip()
+
+
 STYLES = ["formal", "casual", "very_casual"]
 STYLE_LABELS = {
     "formal": "Formal - Caps + full punctuation",
@@ -56,6 +66,7 @@ class Settings:
     ollama_model: str = "qwen2.5:3b"
     styles: dict = field(default_factory=lambda: {
         "personal": "casual", "work": "formal", "email": "formal", "other": "formal"})
+    custom_apps: dict = field(default_factory=dict)     # {"work": ["figma"]} - user's own app -> category
     dictionary: list = field(default_factory=list)      # ["Kubernetes", "OpenAI"]
     replacements: dict = field(default_factory=dict)    # {"cloud code": "Claude Code"}
     snippets: dict = field(default_factory=dict)        # {"my email": "me@x.com"}

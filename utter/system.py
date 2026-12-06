@@ -47,7 +47,10 @@ def active_app() -> tuple[str, str]:
     return name, buf.value
 
 
-def categorize(proc: str, title: str) -> str:
+def categorize(proc: str, title: str, custom: dict | None = None) -> str:
+    for cat, names in (custom or {}).items():   # the user's own app list wins
+        if proc and proc in names:
+            return cat
     t = title.lower()
     for cat, hints in TITLE_HINTS:          # browser tabs (Gmail in Chrome etc.)
         if any(h in t for h in hints):
