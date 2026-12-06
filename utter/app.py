@@ -23,6 +23,21 @@ from .ui.theme import QSS
 MAX_SECONDS = 6 * 60
 LOG = APP_DIR / "utter.log"
 LOG_MAX_BYTES = 1_000_000
+JOIN_SECONDS = 60
+
+
+def join_space(text: str, last: tuple | None, proc: str, now: float,
+               window: float = JOIN_SECONDS) -> str:
+    """Prefix a space when dictating again into the same app soon after the last paste,
+    so consecutive sentences don't stick together. last = (proc, time, text) of that paste."""
+    if not text or not last or not proc:
+        return text
+    last_proc, last_time, last_text = last
+    if last_proc != proc or not (0 <= now - last_time <= window):
+        return text
+    if not last_text or last_text[-1].isspace() or text[0].isspace() or text[0] in ".,;:!?)]}'\"":
+        return text
+    return " " + text
 
 
 def rotate_log(path=None, max_bytes: int = LOG_MAX_BYTES) -> bool:
@@ -118,6 +133,7 @@ class UtterApp:
         self.mode = "dictate"
         self.ctx = ("", "", "other")
         self.busy = False
+        self._last_paste = None   # (process, time, text) of the last dictation pasted
         self._limit = QTimer(singleShot=True, timeout=self._stop)
 
         self._load_model()
@@ -297,7 +313,7 @@ class UtterApp:
                     final = formatter.apply_style(formatter.apply_dictionary_case(final, s.dictionary), style)
             log(f"[{mode}] {ctx[0]} {seconds:.1f}s audio, stt {t1 - t0:.2f}s, total {time.time() - t0:.2f}s")
             self.b.done.emit({"raw": raw, "final": final, "seconds": seconds, "mode": mode,
-                              "app": system.friendly_app(ctx[0], ctx[1]),
+                              "app": system.friendly_app(ctx[0], ctx[1]), "proc": ctx[0],
                               "notice": self.transcriber.last_notice})
         except Exception as e:
             log("process error: " + traceback.format_exc())
@@ -309,10 +325,15 @@ class UtterApp:
         if not text:
             self.overlay.set_state("idle", "dictate")
             return
+        pasted = text
+        if r["mode"] == "dictate":
+            pasted = join_space(text, self._last_paste, r.get("proc", ""), time.time())
         try:
-            system.paste_text(text, self.qapp.clipboard(), settings.s.restore_clipboard)
+            system.paste_text(pasted, self.qapp.clipboard(), settings.s.restore_clipboard)
+            self._last_paste = (r.get("proc", ""), time.time(), pasted) if r["mode"] == "dictate" else None
         except Exception as e:
             log("paste error: " + repr(e))
+            self._last_paste = None
             self.qapp.clipboard().setText(text)
             self.overlay.flash("Copied - press Ctrl+V to paste", "info", 3000)
         else:
