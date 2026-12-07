@@ -202,16 +202,16 @@ class HomePage(QWidget):
             self.list_box.addWidget(e)
             return
         last_day = None
-        for rid, ts, app_name, text in rows:
+        for rid, ts, app_name, text, raw in rows:
             d = dt.date.fromtimestamp(ts)
             if d != last_day:
                 last_day = d
                 today = dt.date.today()
                 name = "Today" if d == today else "Yesterday" if d == today - dt.timedelta(1) else d.strftime("%A, %d %b")
                 self.list_box.addWidget(label(name.upper(), "Small"))
-            self.list_box.addWidget(self._item(rid, ts, app_name, text))
+            self.list_box.addWidget(self._item(rid, ts, app_name, text, raw))
 
-    def _item(self, rid, ts, app_name, text) -> QWidget:
+    def _item(self, rid, ts, app_name, text, raw="") -> QWidget:
         f = QFrame()
         f.setObjectName("Card")
         h = QHBoxLayout(f)
@@ -225,7 +225,21 @@ class HomePage(QWidget):
         body = label(text, wrap=True)
         body.setTextInteractionFlags(Qt.TextSelectableByMouse)
         v.addWidget(body)
-        v.addWidget(label(app_name, "Small"))
+        meta = QHBoxLayout()
+        meta.addWidget(label(app_name, "Small"))
+        v.addLayout(meta)
+        if show_original(raw, text):
+            orig = label(f"Original: {raw.strip()}", "Muted", wrap=True)
+            orig.setTextInteractionFlags(Qt.TextSelectableByMouse)
+            orig.hide()
+            toggle = QPushButton("Show original")
+            toggle.setObjectName("Ghost")
+            toggle.setToolTip("What you said before the cleanup")
+            toggle.clicked.connect(lambda: (orig.setHidden(not orig.isHidden()),
+                                            toggle.setText("Show original" if orig.isHidden() else "Hide original")))
+            meta.addWidget(toggle)
+            v.addWidget(orig)
+        meta.addStretch()
         h.addLayout(v, 1)
         copy = QPushButton("Copy")
         copy.setObjectName("Ghost")
@@ -251,6 +265,12 @@ class HomePage(QWidget):
             win = self.window()
             if hasattr(win, "dictionary"):
                 win.dictionary.refresh()
+
+
+def show_original(raw: str, final: str) -> bool:
+    """History offers "Show original" only when the raw transcript differs from the cleaned text."""
+    raw = (raw or "").strip()
+    return bool(raw) and raw != (final or "").strip()
 
 
 def add_to_dictionary(heard: str, write: str = "") -> str:

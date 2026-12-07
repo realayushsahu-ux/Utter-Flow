@@ -26,13 +26,15 @@ class History:
             self.db.commit()
 
     def recent(self, limit: int = 200, query: str = "") -> list[tuple]:
+        """Newest first: (id, ts, app, final, raw). The search matches the cleaned or the raw text."""
         with self._lock:
             if query:
                 return self.db.execute(
-                    "SELECT id, ts, app, final FROM dictations WHERE final LIKE ? ORDER BY ts DESC LIMIT ?",
-                    (f"%{query}%", limit)).fetchall()
+                    "SELECT id, ts, app, final, raw FROM dictations WHERE final LIKE ? OR raw LIKE ? "
+                    "ORDER BY ts DESC LIMIT ?",
+                    (f"%{query}%", f"%{query}%", limit)).fetchall()
             return self.db.execute(
-                "SELECT id, ts, app, final FROM dictations ORDER BY ts DESC LIMIT ?", (limit,)).fetchall()
+                "SELECT id, ts, app, final, raw FROM dictations ORDER BY ts DESC LIMIT ?", (limit,)).fetchall()
 
     def delete(self, rid: int) -> None:
         with self._lock:

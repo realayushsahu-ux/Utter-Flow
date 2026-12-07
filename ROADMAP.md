@@ -23,7 +23,7 @@ Each item is one small, real, tested change = one commit + push.
 
 ## Day 3: Everyday UX
 - [x] 15. Hotkey to paste the last dictation again (default Alt+Shift+Z, changeable)
-- [ ] 16. History: show the raw transcript on hover/expand next to the cleaned text
+- [x] 16. History: show the raw transcript on hover/expand next to the cleaned text
 - [ ] 17. Home: a 7-day words bar chart under the stats
 - [ ] 18. Pill: show an elapsed-time counter in hands-free mode
 - [ ] 19. Setting for pill position (bottom centre / top centre)
