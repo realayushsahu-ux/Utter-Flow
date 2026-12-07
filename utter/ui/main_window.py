@@ -627,6 +627,10 @@ class SettingsPage(QWidget):
         self.cmd_btn.clicked.connect(lambda: self._record("command_hotkey", self.cmd_btn))
         l.addWidget(row("Command Mode", "Select text, hold this and say \"make it shorter\", \"translate to Hindi\"... "
                         "With nothing selected it writes for you. Needs AI enabled below.", self.cmd_btn))
+        self.rp_btn = QPushButton(pretty_combo(s.repaste_hotkey))
+        self.rp_btn.clicked.connect(lambda: self._record("repaste_hotkey", self.rp_btn))
+        l.addWidget(row("Paste last again", "Press to paste your last dictation again, e.g. if it went "
+                        "into the wrong box.", self.rp_btn))
         lay.addWidget(f)
 
         # --- speech

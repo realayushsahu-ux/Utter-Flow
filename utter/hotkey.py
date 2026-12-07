@@ -4,6 +4,7 @@ Hold  Ctrl+Win            -> dictate, release to insert
 Hold  Ctrl+Win, tap Space -> hands-free (locked); press Ctrl+Win again to finish
 Hold  Ctrl+Win+Alt        -> Command Mode (edit selected text by voice)
 Esc while recording       -> cancel
+Alt+Shift+Z               -> paste the last dictation again
 """
 from __future__ import annotations
 
@@ -55,9 +56,11 @@ class HotkeyManager:
 
     def __init__(self, on_start: Callable[[str], None], on_stop: Callable[[], None],
                  on_cancel: Callable[[], None], on_lock: Callable[[], None],
-                 on_mode: Callable[[str], None]) -> None:
+                 on_mode: Callable[[str], None],
+                 on_repaste: Callable[[], None] | None = None) -> None:
         self.on_start, self.on_stop, self.on_cancel = on_start, on_stop, on_cancel
-        self.on_lock, self.on_mode = on_lock, on_mode
+        self.on_lock, self.on_mode, self.on_repaste = on_lock, on_mode, on_repaste
+        self._swallow_up: set[str] = set()   # key-ups to hide after we used the key-down
         self.pressed: set[str] = set()
         self.state = "idle"        # idle | hold | locked
         self.mode = "dictate"
@@ -65,13 +68,14 @@ class HotkeyManager:
         self.enabled = True
         self._hook = None
         self._lock = threading.RLock()
-        self.configure("ctrl+windows", "space", "ctrl+windows+alt")
+        self.configure("ctrl+windows", "space", "ctrl+windows+alt", "alt+shift+z")
         self.capture_cb: Callable[[str], None] | None = None   # for "record a new shortcut"
 
-    def configure(self, dictate: str, handsfree: str, command: str) -> None:
+    def configure(self, dictate: str, handsfree: str, command: str, repaste: str = "") -> None:
         self.dictate = parse_combo(dictate)
         self.handsfree = norm(handsfree)
         self.command = parse_combo(command)
+        self.repaste = parse_combo(repaste)
 
     def start(self) -> None:
         self._hook = keyboard.hook(self._on_event, suppress=True)
@@ -94,14 +98,24 @@ class HotkeyManager:
         with self._lock:
             if self.capture_cb is not None:
                 return self._capture(k, down)
+            repeat = down and k in self.pressed      # held key auto-repeating
             if down:
                 self.pressed.add(k)
             else:
                 self.pressed.discard(k)
+                if k in self._swallow_up:
+                    self._swallow_up.discard(k)
+                    return False
             if not self.enabled:
                 return True
 
             if self.state == "idle":
+                if (down and self.repaste and k in self.repaste and self.repaste == self.pressed
+                        and self.on_repaste is not None):
+                    if not repeat:
+                        self.on_repaste()
+                    self._swallow_up.add(k)
+                    return False                      # don't type the "z"
                 if down and self.command <= self.pressed:
                     self._begin("command")
                 elif down and self.dictate <= self.pressed:

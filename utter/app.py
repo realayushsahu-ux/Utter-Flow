@@ -90,6 +90,7 @@ class Bridge(QObject):
     cancel = Signal()
     lock = Signal()
     mode = Signal(str)
+    repaste = Signal()
     done = Signal(dict)
     failed = Signal(str)
     model_ready = Signal(str)
@@ -113,7 +114,7 @@ class UtterApp:
 
         self.hotkeys = HotkeyManager(
             on_start=self.b.start.emit, on_stop=self.b.stop.emit, on_cancel=self.b.cancel.emit,
-            on_lock=self.b.lock.emit, on_mode=self.b.mode.emit)
+            on_lock=self.b.lock.emit, on_mode=self.b.mode.emit, on_repaste=self.b.repaste.emit)
         self._apply_hotkeys()
         self.hotkeys.start()
 
@@ -121,6 +122,7 @@ class UtterApp:
         self.b.stop.connect(self._stop)
         self.b.cancel.connect(self._cancel)
         self.b.lock.connect(self._lock)
+        self.b.repaste.connect(self._repaste)
         self.b.mode.connect(lambda m: self.overlay.set_state(self.overlay.state, m))
         self.b.done.connect(self._done)
         self.b.failed.connect(self._failed)
@@ -134,6 +136,7 @@ class UtterApp:
         self.ctx = ("", "", "other")
         self.busy = False
         self._last_paste = None   # (process, time, text) of the last dictation pasted
+        self._last_text = ""      # last finished dictation, for the "paste again" shortcut
         self._limit = QTimer(singleShot=True, timeout=self._stop)
 
         self._load_model()
@@ -149,7 +152,7 @@ class UtterApp:
     # ---------------------------------------------------------------- setup
     def _apply_hotkeys(self) -> None:
         s = settings.s
-        self.hotkeys.configure(s.hotkey, s.handsfree_key, s.command_hotkey)
+        self.hotkeys.configure(s.hotkey, s.handsfree_key, s.command_hotkey, s.repaste_hotkey)
         self.overlay.hotkey_label = pretty_combo(s.hotkey)
 
     def _load_model(self) -> None:
@@ -176,7 +179,7 @@ class UtterApp:
 
     def _setting_changed(self, key: str) -> None:
         s = settings.s
-        if key in ("hotkey", "command_hotkey", "handsfree_key"):
+        if key in ("hotkey", "command_hotkey", "handsfree_key", "repaste_hotkey"):
             self._apply_hotkeys()
             self.window.home.refresh()
         elif key == "show_idle_pill":
@@ -263,6 +266,20 @@ class UtterApp:
             if settings.s.sounds:
                 audio.play("lock")
 
+    def _repaste(self) -> None:
+        if self.busy or self.recorder.active:
+            return
+        if not self._last_text:
+            self.overlay.flash("Nothing to paste yet - dictate something first", "info", 2000)
+            return
+        try:
+            system.paste_text(self._last_text, self.qapp.clipboard(), settings.s.restore_clipboard)
+            self._last_paste = None
+        except Exception as e:
+            log("repaste error: " + repr(e))
+            self.qapp.clipboard().setText(self._last_text)
+            self.overlay.flash("Copied - press Ctrl+V to paste", "info", 3000)
+
     def _cancel(self) -> None:
         self._limit.stop()
         self.hotkeys.state = "idle"
@@ -326,6 +343,7 @@ class UtterApp:
         if not text:
             self.overlay.set_state("idle", "dictate")
             return
+        self._last_text = text
         pasted = text
         if r["mode"] == "dictate":
             pasted = join_space(text, self._last_paste, r.get("proc", ""), time.time())

@@ -47,6 +47,7 @@ class Settings:
     hotkey: str = "ctrl+windows"            # hold to talk
     handsfree_key: str = "space"            # press while holding hotkey -> hands-free
     command_hotkey: str = "ctrl+windows+alt"  # hold to give an AI command on selected text
+    repaste_hotkey: str = "alt+shift+z"     # paste the last dictation again
 
     # Speech engine
     engine: str = "groq"                    # groq (fast, falls back to local) | local

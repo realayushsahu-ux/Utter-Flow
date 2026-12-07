@@ -22,7 +22,7 @@ Each item is one small, real, tested change = one commit + push.
 - [x] 14. Hinglish spelling tidy-up map (e.g. "nahin"→"nahi", "haan ji" kept) behind a toggle, with tests
 
 ## Day 3: Everyday UX
-- [ ] 15. Hotkey to paste the last dictation again (default Alt+Shift+Z, changeable)
+- [x] 15. Hotkey to paste the last dictation again (default Alt+Shift+Z, changeable)
 - [ ] 16. History: show the raw transcript on hover/expand next to the cleaned text
 - [ ] 17. Home: a 7-day words bar chart under the stats
 - [ ] 18. Pill: show an elapsed-time counter in hands-free mode
