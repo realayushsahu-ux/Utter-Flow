@@ -25,7 +25,7 @@ Each item is one small, real, tested change = one commit + push.
 - [x] 15. Hotkey to paste the last dictation again (default Alt+Shift+Z, changeable)
 - [x] 16. History: show the raw transcript on hover/expand next to the cleaned text
 - [x] 17. Home: a 7-day words bar chart under the stats
-- [ ] 18. Pill: show an elapsed-time counter in hands-free mode
+- [x] 18. Pill: show an elapsed-time counter in hands-free mode
 - [ ] 19. Setting for pill position (bottom centre / top centre)
 - [ ] 20. Dark theme for the main window, following Windows' app theme
 - [ ] 21. Home: "How to use" cards for new users (hold, hands-free, command mode), dismissible

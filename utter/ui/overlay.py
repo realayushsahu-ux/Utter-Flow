@@ -13,6 +13,13 @@ from PySide6.QtWidgets import QApplication, QWidget
 
 W, H = 420, 84
 N_BARS = 15
+TIME_W = 38      # room for the elapsed-time counter in hands-free mode
+
+
+def elapsed_label(seconds: float) -> str:
+    """'0:07', '1:23', '12:05' - how long hands-free recording has been running."""
+    s = max(0, int(seconds))
+    return f"{s // 60}:{s % 60:02d}"
 
 # ---------------------------------------------------------------- virtual desktops
 _vdm = None
@@ -154,7 +161,7 @@ class Overlay(QWidget):
         if self.state == "recording":
             return 128, 34
         if self.state == "locked":
-            return 176, 36
+            return 176 + TIME_W, 36
         if self.state == "processing":
             return 92, 34
         if self.state == "message":
@@ -209,6 +216,7 @@ class Overlay(QWidget):
             self._paint_bars(p, r)
             if self.state == "locked":
                 self._paint_buttons(p, r)
+                self._paint_elapsed(p, r)
         elif self.state == "processing":
             self._paint_dots(p, r)
         elif self.state == "message":
@@ -219,7 +227,7 @@ class Overlay(QWidget):
 
     def _bar_rect(self, r: QRectF) -> QRectF:
         if self.state == "locked":
-            return QRectF(r.x() + 36, r.y(), r.width() - 72, r.height())
+            return QRectF(r.x() + 36, r.y(), r.width() - 72 - TIME_W, r.height())
         return r.adjusted(16, 0, -16, 0)
 
     def _paint_bars(self, p: QPainter, r: QRectF) -> None:
@@ -242,6 +250,15 @@ class Overlay(QWidget):
             h = max(3.0, (area.height() - 14) * min(1.0, lv * shape * 1.25 + shimmer))
             x = area.left() + i * (bw + gap)
             p.drawRoundedRect(QRectF(x, cy - h / 2, bw, h), bw / 2, bw / 2)
+
+    def _paint_elapsed(self, p: QPainter, r: QRectF) -> None:
+        bars = self._bar_rect(r)
+        area = QRectF(bars.right() + 2, r.top(), TIME_W - 4, r.height())
+        f = QFont("Segoe UI", 8)
+        f.setWeight(QFont.DemiBold)
+        p.setFont(f)
+        p.setPen(QColor(235, 235, 240, 210))
+        p.drawText(area, Qt.AlignCenter, elapsed_label(time.time() - self.t_start))
 
     def _btn_rects(self, r: QRectF) -> tuple[QRectF, QRectF]:
         d = r.height() - 12
