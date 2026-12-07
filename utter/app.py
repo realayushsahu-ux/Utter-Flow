@@ -108,6 +108,7 @@ class UtterApp:
 
         self.overlay = Overlay(pretty_combo(settings.s.hotkey))
         self.overlay.show_idle = settings.s.show_idle_pill
+        self.overlay.set_position(settings.s.pill_position)
         self.overlay.stop_clicked.connect(self._stop)
         self.overlay.cancel_clicked.connect(self._cancel)
         self.overlay.open_clicked.connect(self.show_window)
@@ -184,6 +185,8 @@ class UtterApp:
             self.window.home.refresh()
         elif key == "show_idle_pill":
             self.overlay.show_idle = s.show_idle_pill
+        elif key == "pill_position":
+            self.overlay.set_position(s.pill_position)
         elif key in ("local_model", "engine", "groq_api_key"):
             self._load_model()
         elif key == "launch_at_startup":

@@ -1,4 +1,4 @@
-"""The floating pill at the bottom of the screen (never steals focus)."""
+"""The floating pill at the bottom (or top) centre of the screen (never steals focus)."""
 from __future__ import annotations
 
 import ctypes
@@ -71,6 +71,7 @@ class Overlay(QWidget):
         self.message = ""
         self.msg_kind = "info"
         self.show_idle = True
+        self.position = "bottom"   # bottom | top
         self.levels = [0.0] * N_BARS
         self._level = 0.0
         self.hover = False
@@ -100,7 +101,8 @@ class Overlay(QWidget):
         # the screen you're working on (mouse), not always the primary one
         screen = QApplication.screenAt(QCursor.pos()) or QApplication.primaryScreen()
         g = screen.availableGeometry()
-        pos = QPoint(g.center().x() - W // 2, g.bottom() - H - 4)
+        y = g.top() + 4 if self.position == "top" else g.bottom() - H - 4
+        pos = QPoint(g.center().x() - W // 2, y)
         if self.pos() != pos:
             self.move(pos)
 
@@ -139,6 +141,11 @@ class Overlay(QWidget):
         self.bring_to_front()
         self.update()
 
+    def set_position(self, position: str) -> None:
+        self.position = "top" if position == "top" else "bottom"
+        self._place()
+        self.update()
+
     def flash(self, text: str, kind: str = "info", ms: int = 2200) -> None:
         self.message, self.msg_kind = text, kind
         self.state = "message"
@@ -170,7 +177,8 @@ class Overlay(QWidget):
         return 0, 0
 
     def _pill(self) -> QRectF:
-        return QRectF((W - self.cur_w) / 2, H - self.cur_h - 10, self.cur_w, self.cur_h)
+        y = 10 if self.position == "top" else H - self.cur_h - 10
+        return QRectF((W - self.cur_w) / 2, y, self.cur_w, self.cur_h)
 
     def _tick(self) -> None:
         tw, th = self._target()

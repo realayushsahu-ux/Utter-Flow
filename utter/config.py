@@ -76,6 +76,7 @@ class Settings:
     # Behaviour
     sounds: bool = True
     show_idle_pill: bool = True
+    pill_position: str = "bottom"           # bottom | top (centre of the screen)
     restore_clipboard: bool = True
     launch_at_startup: bool = False
     onboarded: bool = False

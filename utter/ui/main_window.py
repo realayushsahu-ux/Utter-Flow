@@ -813,12 +813,18 @@ class SettingsPage(QWidget):
                 ("spoken_punctuation", "Spoken punctuation",
                  "Say \"comma\", \"full stop\", \"question mark\" or \"exclamation mark\"."),
                 ("sounds", "Sounds", "A soft chime when dictation starts and stops."),
-                ("show_idle_pill", "Show the Utter bar", "Keep the small pill visible at the bottom of the screen."),
+                ("show_idle_pill", "Show the Utter bar", "Keep the small pill visible on screen."),
                 ("restore_clipboard", "Keep my clipboard", "Put back what you had copied after inserting text."),
                 ("launch_at_startup", "Launch at startup", "Start Utter when you sign in to Windows.")):
             t = Toggle(getattr(s, key))
             t.toggled.connect(lambda v, k=key: self._set(k, v))
             l.addWidget(row(title, sub, t))
+        self.pill_pos = QComboBox()
+        self.pill_pos.addItem("Bottom centre", "bottom")
+        self.pill_pos.addItem("Top centre", "top")
+        self.pill_pos.setCurrentIndex(1 if s.pill_position == "top" else 0)
+        self.pill_pos.currentIndexChanged.connect(lambda: self._set("pill_position", self.pill_pos.currentData()))
+        l.addWidget(row("Bar position", "Where the Utter bar sits on your screen.", self.pill_pos))
         lay.addWidget(f)
         lay.addStretch()
 
