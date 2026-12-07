@@ -53,6 +53,7 @@ class Settings:
     local_model: str = "base"                # tiny | base | small | medium | large-v3-turbo
     language: str = "auto"                  # auto | en | hi | ...
     roman_hindi: bool = True                # write Hindi as Hinglish (Roman letters), not Devanagari
+    hinglish_spellings: bool = False        # tidy Hinglish spellings: "nahin" -> "nahi", "bohot" -> "bahut"
     groq_api_key: str = ""
     groq_model: str = "whisper-large-v3-turbo"
     mic_device: str = ""                    # "" = system default

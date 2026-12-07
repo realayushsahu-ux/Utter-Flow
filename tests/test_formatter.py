@@ -184,3 +184,31 @@ def test_spoken_full_stop_works_with_scratch_that():
     s = settings(spoken_punctuation=True)
     out = f.format_text("see you at five full stop scratch that see you at six full stop", s)
     assert out == "See you at six."
+
+
+# --- Hinglish spellings --------------------------------------------------
+
+def test_hinglish_spellings_off_by_default():
+    assert f.format_text("nahin yaar bohot thik hai", settings()) == "Nahin yaar bohot thik hai"
+
+
+def test_hinglish_spellings_tidied():
+    s = settings(hinglish_spellings=True)
+    assert f.format_text("nahin yaar, bohot thik hai", s) == "Nahi yaar, bahut theek hai"
+
+
+def test_hinglish_spellings_keep_capital_and_haan_ji():
+    s = settings(hinglish_spellings=True)
+    assert f.format_text("haan ji. Achha, kyon nahee", s) == "Haan ji. Accha, kyun nahi"
+
+
+def test_hinglish_spellings_leave_other_words_alone():
+    s = settings(hinglish_spellings=True)
+    # "main", "hain" and "nai" (new) are real words, and parts of longer words are never touched
+    assert f.format_text("main nai gaadi le rahe hain, thikana dekho", s) == \
+        "Main nai gaadi le rahe hain, thikana dekho"
+
+
+def test_user_replacement_wins_over_hinglish_map():
+    s = settings(hinglish_spellings=True, replacements={"nahi": "nahin ji"})
+    assert f.format_text("bilkul nahin", s) == "Bilkul nahin ji"

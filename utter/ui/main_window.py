@@ -674,6 +674,10 @@ class SettingsPage(QWidget):
         self.roman.toggled.connect(lambda v: self._set("roman_hindi", v))
         l.addWidget(row("Hindi in Hinglish letters", "Writes \"main kal aaunga\" instead of \"मैं कल आऊंगा\". "
                         "Uses your Groq key.", self.roman))
+        self.hinglish = Toggle(s.hinglish_spellings)
+        self.hinglish.toggled.connect(lambda v: self._set("hinglish_spellings", v))
+        l.addWidget(row("Tidy Hinglish spellings", "Writes one spelling for common words: \"nahin\" → \"nahi\", "
+                        "\"bohot\" → \"bahut\", \"thik\" → \"theek\".", self.hinglish))
         lay.addWidget(f)
         self._engine_changed(fire=False)
 

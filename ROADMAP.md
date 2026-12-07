@@ -19,7 +19,7 @@ Each item is one small, real, tested change = one commit + push.
 - [x] 11. History: "Add to dictionary" button per item (pick a word, add a replacement)
 - [x] 12. Drop a trailing hallucinated "Thank you." / "Thanks for watching." at the end of long clips
 - [x] 13. Style page: let the user add their own app names (process names) to each category
-- [ ] 14. Hinglish spelling tidy-up map (e.g. "nahin"→"nahi", "haan ji" kept) behind a toggle, with tests
+- [x] 14. Hinglish spelling tidy-up map (e.g. "nahin"→"nahi", "haan ji" kept) behind a toggle, with tests
 
 ## Day 3: Everyday UX
 - [ ] 15. Hotkey to paste the last dictation again (default Alt+Shift+Z, changeable)

@@ -21,6 +21,29 @@ _SPOKEN_PUNCT = [
     )
 ]
 
+# Hinglish spelling tidy-up: Whisper writes the same Hindi word many ways.
+# Only words that are never English are listed; "haan ji", "hain", "main" stay as they are.
+HINGLISH_SPELLINGS = {
+    "nahin": "nahi", "nahee": "nahi", "nehi": "nahi",
+    "achchha": "accha", "achha": "accha", "acha": "accha",
+    "thik": "theek", "theekh": "theek",
+    "bohot": "bahut", "bahot": "bahut", "bohut": "bahut",
+    "kyon": "kyun", "kyaa": "kya",
+    "abhee": "abhi", "bhee": "bhi",
+    "kuchh": "kuch", "chahie": "chahiye", "tumhen": "tumhe",
+}
+_HINGLISH_RE = re.compile(r"(?<!\w)(" + "|".join(sorted(HINGLISH_SPELLINGS, key=len, reverse=True)) + r")(?!\w)",
+                          re.IGNORECASE)
+
+
+def apply_hinglish_spellings(text: str) -> str:
+    """'nahin yaar, bohot accha' -> 'nahi yaar, bahut accha' (keeps a leading capital)."""
+    def fix(m: re.Match) -> str:
+        word = m.group(1)
+        new = HINGLISH_SPELLINGS[word.lower()]
+        return new[0].upper() + new[1:] if word[0].isupper() else new
+    return _HINGLISH_RE.sub(fix, text)
+
 
 def remove_fillers(text: str) -> str:
     out = _FILLER_RE.sub(" ", text)
@@ -134,6 +157,8 @@ def format_text(raw: str, s, style: str = "formal") -> str:
         text = remove_fillers(text)
     if s.voice_commands:
         text = apply_newlines(text)
+    if getattr(s, "hinglish_spellings", False):
+        text = apply_hinglish_spellings(text)  # before replacements, so the user's own rules win
     text = apply_replacements(text, s.replacements)
     text = apply_dictionary_case(text, s.dictionary)
     text = apply_style(tidy(text), style)
