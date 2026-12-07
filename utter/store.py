@@ -46,6 +46,20 @@ class History:
             self.db.execute("DELETE FROM dictations")
             self.db.commit()
 
+    def daily_words(self, days: int = 7) -> list[tuple[dt.date, int]]:
+        """Words dictated per day for the last `days` days, oldest first, today last (0 for quiet days)."""
+        today = dt.date.today()
+        start = today - dt.timedelta(days=days - 1)
+        since = time.mktime(start.timetuple())
+        with self._lock:
+            rows = self.db.execute("SELECT ts, words FROM dictations WHERE ts>=?", (since,)).fetchall()
+        totals = {start + dt.timedelta(days=i): 0 for i in range(days)}
+        for ts, words in rows:
+            d = dt.date.fromtimestamp(ts)
+            if d in totals:
+                totals[d] += words or 0
+        return list(totals.items())
+
     def stats(self) -> dict:
         with self._lock:
             words, secs, n = self.db.execute(

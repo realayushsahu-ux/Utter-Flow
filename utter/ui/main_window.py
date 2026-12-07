@@ -51,6 +51,48 @@ class Toggle(QAbstractButton):
         p.end()
 
 
+class WordsChart(QWidget):
+    """A small bar chart of words per day (oldest left, today right) with day names underneath."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.data: list[tuple[dt.date, int]] = []
+        self.setMinimumHeight(120)
+
+    def set_data(self, data: list[tuple[dt.date, int]]) -> None:
+        self.data = list(data)
+        best = max((w for _d, w in self.data), default=0)
+        self.setToolTip("\n".join(f"{d.strftime('%a %d %b')}: {w:,} words" for d, w in self.data))
+        self.setAccessibleName(f"Words per day, last {len(self.data)} days, best {best:,}")
+        self.update()
+
+    def paintEvent(self, _e) -> None:
+        if not self.data:
+            return
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        n = len(self.data)
+        top, label_h = 16, 18
+        bar_area = self.height() - top - label_h
+        slot = self.width() / n
+        bar_w = min(34.0, slot * 0.55)
+        best = max(w for _d, w in self.data) or 1
+        today = dt.date.today()
+        for i, (d, words) in enumerate(self.data):
+            x = i * slot + (slot - bar_w) / 2
+            h = max(3.0, bar_area * words / best) if words else 3.0
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor("#8B5CF6") if d == today else QColor("#15131C") if words else QColor("#E7E4DC"))
+            p.drawRoundedRect(QRectF(x, top + bar_area - h, bar_w, h), 4, 4)
+            p.setPen(QColor("#8E8A97"))
+            if words:
+                p.drawText(QRectF(i * slot, top + bar_area - h - 16, slot, 14), Qt.AlignCenter,
+                           f"{words / 1000:.1f}k" if words >= 1000 else str(words))
+            p.drawText(QRectF(i * slot, self.height() - label_h, slot, label_h), Qt.AlignCenter,
+                       "Today" if d == today else d.strftime("%a"))
+        p.end()
+
+
 def label(text: str, obj: str = "", wrap: bool = False) -> QLabel:
     l = QLabel(text)
     if obj:
@@ -136,6 +178,17 @@ class HomePage(QWidget):
             stats.addWidget(f)
         lay.addLayout(stats)
 
+        chart_card, cl = card()
+        ch = QHBoxLayout()
+        ch.addWidget(label("Last 7 days", "H3"))
+        ch.addStretch()
+        self.week_total = label("", "Small")
+        ch.addWidget(self.week_total)
+        cl.addLayout(ch)
+        self.chart = WordsChart()
+        cl.addWidget(self.chart)
+        lay.addWidget(chart_card)
+
         banner = QFrame()
         banner.setObjectName("Banner")
         b = QHBoxLayout(banner)
@@ -189,6 +242,9 @@ class HomePage(QWidget):
         self.stat_labels["streak"].setText(f"{st['streak']} {'day' if st['streak'] == 1 else 'days'}")
         m = st["saved_min"]
         self.stat_labels["saved"].setText(f"{m / 60:.1f} h" if m >= 60 else f"{m:.0f} min")
+        days = self.app.history.daily_words(7)
+        self.chart.set_data(days)
+        self.week_total.setText(f"{sum(w for _d, w in days):,} words")
 
         while self.list_box.count():
             it = self.list_box.takeAt(0)
