@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QComboBox, QFrame,
 
 from ..config import CATEGORIES, CATEGORY_LABELS, app_key, settings
 from .logo import app_icon, logo_pixmap
+from .theme import c as theme_color, is_dark
 
 LANGUAGES = [("auto", "Auto-detect"), ("hinglish", "Hinglish - Hindi + English mix"), ("en", "English"), ("hi", "Hindi"), ("es", "Spanish"),
              ("fr", "French"), ("de", "German"), ("pt", "Portuguese"), ("ar", "Arabic"), ("bn", "Bengali"),
@@ -43,7 +44,8 @@ class Toggle(QAbstractButton):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         p.setPen(Qt.NoPen)
-        p.setBrush(QColor("#15131C") if self.isChecked() else QColor("#D9D5CC"))
+        on = QColor("#8B5CF6") if is_dark() else QColor("#15131C")
+        p.setBrush(on if self.isChecked() else QColor(theme_color("#D9D5CC")))
         p.drawRoundedRect(QRectF(0, 0, 40, 22), 11, 11)
         p.setBrush(QColor("white"))
         x = 20 if self.isChecked() else 2
@@ -82,9 +84,9 @@ class WordsChart(QWidget):
             x = i * slot + (slot - bar_w) / 2
             h = max(3.0, bar_area * words / best) if words else 3.0
             p.setPen(Qt.NoPen)
-            p.setBrush(QColor("#8B5CF6") if d == today else QColor("#15131C") if words else QColor("#E7E4DC"))
+            p.setBrush(QColor("#8B5CF6") if d == today else QColor(theme_color("#15131C")) if words else QColor(theme_color("#E7E4DC")))
             p.drawRoundedRect(QRectF(x, top + bar_area - h, bar_w, h), 4, 4)
-            p.setPen(QColor("#8E8A97"))
+            p.setPen(QColor(theme_color("#8E8A97")))
             if words:
                 p.drawText(QRectF(i * slot, top + bar_area - h - 16, slot, 14), Qt.AlignCenter,
                            f"{words / 1000:.1f}k" if words >= 1000 else str(words))
@@ -632,8 +634,7 @@ class StylePage(QWidget):
                 n.setStyleSheet("font-family:Georgia;font-size:18px;")
                 inner_l.addWidget(n)
                 inner_l.addWidget(label(sub, "Small"))
-                s = label(sample, wrap=True)
-                s.setStyleSheet("color:#4A4754;font-size:12px;")
+                s = label(sample, "Sample", wrap=True)
                 inner_l.addWidget(s)
                 for w in (n, s):
                     w.setAttribute(Qt.WA_TransparentForMouseEvents)

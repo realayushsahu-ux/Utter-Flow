@@ -18,7 +18,7 @@ from .transcriber import Transcriber, is_hallucination, strip_trailing_hallucina
 from .ui.logo import app_icon, tray_icon
 from .ui.main_window import MainWindow, pretty_combo
 from .ui.overlay import Overlay
-from .ui.theme import QSS
+from .ui import theme
 
 MAX_SECONDS = 6 * 60
 LOG = APP_DIR / "utter.log"
@@ -388,7 +388,10 @@ def main() -> int:
     qapp.setQuitOnLastWindowClosed(False)
     qapp.setApplicationName("Utter")
     qapp.setWindowIcon(app_icon())
-    qapp.setStyleSheet(QSS)
+    theme.apply(qapp)
+    hints = qapp.styleHints()
+    if hasattr(hints, "colorSchemeChanged"):   # switch live when Windows' app mode changes
+        hints.colorSchemeChanged.connect(lambda _s: theme.apply(qapp))
     app = UtterApp(qapp, minimized="--minimized" in sys.argv)
     qapp._utter = app
     return qapp.exec()
