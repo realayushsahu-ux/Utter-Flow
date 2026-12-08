@@ -51,6 +51,29 @@ def rotate_log(path=None, max_bytes: int = LOG_MAX_BYTES) -> bool:
     return False
 
 
+CRASH_LOG = APP_DIR / "crash.log"
+_crash_file = None
+
+
+def install_crash_logging() -> None:
+    """pythonw has no console, so a crash would vanish without a trace. Record it instead:
+    Python errors go to utter.log, hard crashes (native faults) go to crash.log."""
+    global _crash_file
+    import faulthandler
+
+    def hook(exc_type, exc, tb):
+        log("UNHANDLED ERROR: " + "".join(traceback.format_exception(exc_type, exc, tb)))
+    sys.excepthook = hook
+    threading.excepthook = lambda a: hook(a.exc_type, a.exc_value, a.exc_traceback)
+    try:
+        _crash_file = open(CRASH_LOG, "a", encoding="utf-8")
+        _crash_file.write(time.strftime("\n--- %Y-%m-%d %H:%M:%S Utter started\n"))
+        _crash_file.flush()
+        faulthandler.enable(_crash_file)
+    except Exception:
+        pass
+
+
 def friendly_error(e: Exception) -> str:
     """Short pill message instead of a raw technical error."""
     status = getattr(e, "status", None)
@@ -383,7 +406,10 @@ def main() -> int:
     system.set_app_id()
     if system.already_running():
         return 0
+    install_crash_logging()
+    log("Utter started")
     qapp = QApplication(sys.argv)
+    qapp.aboutToQuit.connect(lambda: log("Utter closed normally"))
     qapp.setQuitOnLastWindowClosed(False)
     qapp.setApplicationName("Utter")
     qapp.setWindowIcon(app_icon())
