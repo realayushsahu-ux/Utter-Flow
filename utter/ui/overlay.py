@@ -14,6 +14,8 @@ from PySide6.QtWidgets import QApplication, QWidget
 W, H = 420, 84
 N_BARS = 15
 TIME_W = 38      # room for the elapsed-time counter in hands-free mode
+SLEEP_GAP = 10.0     # seconds between 1.5 s watchdog ticks that means the PC was asleep
+PAINT_STALE = 3.0    # no paint for this long while visible = Windows stopped drawing the pill
 
 
 def elapsed_label(seconds: float) -> str:
@@ -77,6 +79,9 @@ class Overlay(QWidget):
         self.hover = False
         self.cur_w, self.cur_h = 40.0, 8.0
         self.t_start = 0.0
+        self._last_paint = self._last_guard = time.time()
+        self._rebuilds_in_row = 0
+        self.rebuilds = 0
         self._timer = QTimer(self, interval=16, timeout=self._tick)
         self._timer.start()
         self._msg_timer = QTimer(self, singleShot=True, timeout=lambda: self.set_state("idle"))
@@ -154,10 +159,43 @@ class Overlay(QWidget):
         self._msg_timer.start(ms)
 
     def _watchdog(self) -> None:
+        now = time.time()
+        # A big gap between ticks means the PC was asleep / hibernated / locked.
+        woke_up = now - self._last_guard > SLEEP_GAP
+        self._last_guard = now
         if self.state == "idle" and not self.show_idle:
             return
         self._place()
         self.bring_to_front()
+        # After sleep, lock or a display change, Windows can stop redrawing transparent windows:
+        # the pill is "visible" but blank. Paints arrive every 16 ms normally, so a stale paint = broken.
+        stale = now - self._last_paint > PAINT_STALE
+        if woke_up or stale:
+            # while the screen is locked/off paints stop too: after 3 tries, only retry every ~15 s
+            if not woke_up and self._rebuilds_in_row >= 3 and self._rebuilds_in_row % 10:
+                self._rebuilds_in_row += 1
+                return
+            self.rebuild_window(hard=stale and self._rebuilds_in_row > 0)
+            self._rebuilds_in_row += 1
+        else:
+            self._rebuilds_in_row = 0
+
+    def rebuild_window(self, hard: bool = False) -> None:
+        """Re-create the pill's native window so Windows draws it again."""
+        try:
+            self.hide()
+            if hard:                  # second try: throw away the native window completely
+                self.destroy(True, True)
+                self.create()
+                self.setAttribute(Qt.WA_TranslucentBackground)
+            self._place()
+            self.show()
+            self._no_activate()
+            self.bring_to_front()
+            self.repaint()
+        except Exception:
+            pass
+        self.rebuilds += 1
 
     # ---------------------------------------------------------------- geometry
     def _target(self) -> tuple[float, float]:
@@ -191,6 +229,7 @@ class Overlay(QWidget):
 
     # ---------------------------------------------------------------- paint
     def paintEvent(self, _e) -> None:
+        self._last_paint = time.time()
         if self.cur_w < 2 or self.cur_h < 2:
             return
         p = QPainter(self)
