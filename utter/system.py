@@ -110,7 +110,7 @@ RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 
 def startup_command() -> str:
     if getattr(sys, "frozen", False):
-        return f'"{sys.executable}"'
+        return f'"{sys.executable}" --minimized'
     pyw = Path(sys.executable).with_name("pythonw.exe")
     root = Path(__file__).resolve().parent.parent
     return f'"{pyw}" "{root / "run_utter.py"}" --minimized'
