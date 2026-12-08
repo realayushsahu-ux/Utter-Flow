@@ -31,7 +31,7 @@ Each item is one small, real, tested change = one commit + push.
 - [x] 21. Home: "How to use" cards for new users (hold, hands-free, command mode), dismissible
 
 ## Day 4: Features
-- [ ] 22. Export history to CSV and Markdown
+- [x] 22. Export history to CSV and Markdown
 - [ ] 23. Import / export dictionary, replacements and snippets as JSON
 - [ ] 24. Snippet variables: {date}, {time}, {day}
 - [ ] 25. Command Mode quick presets list in Settings ("make shorter", "fix grammar", "translate to English"…)

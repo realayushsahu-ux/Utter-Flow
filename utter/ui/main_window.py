@@ -5,12 +5,13 @@ import datetime as dt
 
 from PySide6.QtCore import QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QGuiApplication, QPainter
-from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QComboBox, QFrame, QGridLayout, QHBoxLayout,
+from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QComboBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
                                QLabel, QLineEdit, QMainWindow, QMessageBox, QPlainTextEdit,
                                QProgressBar, QPushButton, QScrollArea, QStackedWidget, QVBoxLayout, QWidget,
                                QDialog, QDialogButtonBox)
 
 from ..config import CATEGORIES, CATEGORY_LABELS, app_key, settings
+from ..store import export_history
 from .logo import app_icon, logo_pixmap
 from .theme import c as theme_color, is_dark
 
@@ -249,6 +250,11 @@ class HomePage(QWidget):
         self.search.setFixedWidth(240)
         self.search.textChanged.connect(lambda: self.refresh())
         hh.addWidget(self.search)
+        export = QPushButton("Export")
+        export.setObjectName("Ghost")
+        export.setToolTip("Save all your dictations as a CSV or Markdown file")
+        export.clicked.connect(self._export)
+        hh.addWidget(export)
         clear = QPushButton("Clear all")
         clear.setObjectName("Ghost")
         clear.clicked.connect(self._clear)
@@ -274,6 +280,17 @@ class HomePage(QWidget):
                 if it.widget():
                     it.widget().deleteLater()
             keys.addWidget(kbd_row(combos[key]))
+
+    def _export(self) -> None:
+        name = f"utter-history-{dt.date.today():%Y-%m-%d}"
+        path, _ = QFileDialog.getSaveFileName(self, "Export history", name + ".csv",
+                                              "CSV spreadsheet (*.csv);;Markdown (*.md)")
+        if not path:
+            return
+        try:
+            export_history(self.app.history.export_rows(), path)
+        except OSError as e:
+            QMessageBox.warning(self, "Export history", f"Couldn't save the file:\n{e}")
 
     def _clear(self) -> None:
         if QMessageBox.question(self, "Clear history", "Delete all saved dictations? This can't be undone.") \
