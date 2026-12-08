@@ -167,6 +167,39 @@ class HomePage(QWidget):
         self.greet = label("", "H1")
         lay.addWidget(self.greet)
 
+        self.tips, tl = card()
+        th = QHBoxLayout()
+        th.addWidget(label("How to use Utter", "H3"))
+        th.addStretch()
+        got_it = QPushButton("Got it")
+        got_it.setObjectName("Ghost")
+        got_it.setToolTip("Hide these tips")
+        got_it.clicked.connect(self._dismiss_tips)
+        th.addWidget(got_it)
+        tl.addLayout(th)
+        tips_row = QHBoxLayout()
+        tips_row.setSpacing(12)
+        self.tip_keys = {}
+        for key, title, text in (
+                ("hold", "Hold to talk", "Hold the keys, speak, let go. Your words are typed where the cursor is."),
+                ("handsfree", "Hands-free", "While holding, tap the extra key. Keep talking with your hands free, "
+                                            "press the hotkey again to stop."),
+                ("command", "Command mode", "Select some text, hold these keys and say what to do, "
+                                            "like \"make it shorter\".")):
+            box = QVBoxLayout()
+            box.setSpacing(6)
+            box.addWidget(label(title, "H3"))
+            keys = QHBoxLayout()
+            keys.setContentsMargins(0, 0, 0, 0)
+            box.addLayout(keys)
+            box.addWidget(label(text, "Small", wrap=True))
+            box.addStretch()
+            self.tip_keys[key] = keys
+            tips_row.addLayout(box, 1)
+        tl.addLayout(tips_row)
+        self.tips.setVisible(not settings.s.tips_dismissed)
+        lay.addWidget(self.tips)
+
         stats = QHBoxLayout()
         stats.setSpacing(12)
         self.stat_labels = {}
@@ -227,6 +260,21 @@ class HomePage(QWidget):
         lay.addLayout(self.list_box)
         lay.addStretch()
 
+    def _dismiss_tips(self) -> None:
+        settings.s.tips_dismissed = True
+        settings.save()
+        self.tips.hide()
+
+    def _set_tip_keys(self) -> None:
+        s = settings.s
+        combos = {"hold": s.hotkey, "handsfree": f"{s.hotkey}+{s.handsfree_key}", "command": s.command_hotkey}
+        for key, keys in self.tip_keys.items():
+            while keys.count():
+                it = keys.takeAt(0)
+                if it.widget():
+                    it.widget().deleteLater()
+            keys.addWidget(kbd_row(combos[key]))
+
     def _clear(self) -> None:
         if QMessageBox.question(self, "Clear history", "Delete all saved dictations? This can't be undone.") \
                 == QMessageBox.Yes:
@@ -238,6 +286,8 @@ class HomePage(QWidget):
         part = "morning" if h < 12 else "afternoon" if h < 17 else "evening"
         self.greet.setText(f"Good {part}")
         self.banner_title.setText(f"Hold  {pretty_combo(settings.s.hotkey)}  and start speaking")
+        if not settings.s.tips_dismissed:
+            self._set_tip_keys()
         st = self.app.history.stats()
         self.stat_labels["words"].setText(f"{st['words']:,}")
         self.stat_labels["wpm"].setText(str(st["wpm"]) if st["wpm"] else "-")

@@ -80,6 +80,7 @@ class Settings:
     restore_clipboard: bool = True
     launch_at_startup: bool = False
     onboarded: bool = False
+    tips_dismissed: bool = False            # Home "How to use" cards closed by the user
 
 
 class SettingsStore:
