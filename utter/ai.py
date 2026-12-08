@@ -114,7 +114,28 @@ def polish(text: str, s, style: str) -> str:
     return text
 
 
+_PRESET_LEAD = re.compile(r"^(?:please\s+|can you\s+|make (?:it|this)\s+|turn (?:it|this) into\s+)+")
+
+
+def _preset_key(text: str) -> str:
+    t = re.sub(r"[^\w\s]", " ", text.lower())
+    t = re.sub(r"\s+", " ", t).strip()
+    t = re.sub(r"\s+please$", "", t)
+    return _PRESET_LEAD.sub("", t).strip()
+
+
+def expand_preset(instruction: str, presets: dict) -> str:
+    """'Make it shorter.' -> the full 'shorter' preset instruction. Unknown instructions pass through."""
+    said = _preset_key(instruction)
+    if said:
+        for name, full in (presets or {}).items():
+            if full and _preset_key(name) == said:
+                return full
+    return instruction
+
+
 def command(instruction: str, selected: str, s) -> str:
+    instruction = expand_preset(instruction, getattr(s, "command_presets", {}))
     if selected.strip():
         prompt = COMMAND_PROMPT.format(instruction=instruction, text=selected)
     else:

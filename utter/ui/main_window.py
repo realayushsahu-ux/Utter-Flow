@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QComboBox, QFileDi
                                QProgressBar, QPushButton, QScrollArea, QStackedWidget, QVBoxLayout, QWidget,
                                QDialog, QDialogButtonBox)
 
-from ..config import CATEGORIES, CATEGORY_LABELS, app_key, export_vocab, import_vocab, settings
+from ..config import CATEGORIES, CATEGORY_LABELS, COMMAND_PRESETS, app_key, export_vocab, import_vocab, settings
 from ..store import export_history
 from .logo import app_icon, logo_pixmap
 from .theme import c as theme_color, is_dark
@@ -787,6 +787,97 @@ class StylePage(QWidget):
         box.addStretch()
 
 
+class PresetDialog(QDialog):
+    def __init__(self, parent, name: str = "", text: str = "") -> None:
+        super().__init__(parent)
+        self.setWindowTitle("Command preset")
+        self.setMinimumWidth(460)
+        v = QVBoxLayout(self)
+        v.addWidget(label("When I say", "H3"))
+        self.name = QLineEdit(name, placeholderText="e.g. shorter")
+        v.addWidget(self.name)
+        v.addWidget(label("Tell the AI", "H3"))
+        self.text = QPlainTextEdit(text)
+        self.text.setPlaceholderText("e.g. Make this shorter and more concise.")
+        self.text.setMinimumHeight(90)
+        v.addWidget(self.text)
+        bb = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
+        bb.accepted.connect(self.accept)
+        bb.rejected.connect(self.reject)
+        v.addWidget(bb)
+
+
+class CommandPresetsBox(QWidget):
+    """Settings list of Command Mode presets: say the short name, the AI gets the full instruction."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        v = QVBoxLayout(self)
+        v.setContentsMargins(0, 0, 0, 0)
+        v.setSpacing(6)
+        self.box = QVBoxLayout()
+        self.box.setSpacing(4)
+        v.addLayout(self.box)
+        h = QHBoxLayout()
+        add = QPushButton("+  Add preset")
+        add.clicked.connect(lambda: self._edit())
+        reset = QPushButton("Reset to defaults")
+        reset.setObjectName("Ghost")
+        reset.clicked.connect(self._reset)
+        h.addWidget(add)
+        h.addWidget(reset)
+        h.addStretch()
+        v.addLayout(h)
+        self.refresh()
+
+    def _edit(self, name: str = "") -> None:
+        presets = settings.s.command_presets
+        d = PresetDialog(self, name, presets.get(name, ""))
+        if d.exec():
+            n, x = d.name.text().strip(), d.text.toPlainText().strip()
+            if n and x:
+                if name and name != n:
+                    presets.pop(name, None)
+                presets[n] = x
+                settings.save()
+        self.refresh()
+
+    def _remove(self, name: str) -> None:
+        settings.s.command_presets.pop(name, None)
+        settings.save()
+        self.refresh()
+
+    def _reset(self) -> None:
+        settings.s.command_presets = dict(COMMAND_PRESETS)
+        settings.save()
+        self.refresh()
+
+    def refresh(self) -> None:
+        while self.box.count():
+            it = self.box.takeAt(0)
+            if it.widget():
+                it.widget().deleteLater()
+        if not settings.s.command_presets:
+            self.box.addWidget(label("No presets. Command Mode still follows whatever you say.", "Muted"))
+        for n, x in settings.s.command_presets.items():
+            w = QWidget()
+            h = QHBoxLayout(w)
+            h.setContentsMargins(0, 2, 0, 2)
+            t = label(f"<b>“{n}”</b>")
+            t.setToolTip(x)
+            h.addWidget(t)
+            h.addWidget(label(x if len(x) < 70 else x[:70] + "…", "Small"), 1)
+            e = QPushButton("Edit")
+            e.setObjectName("Ghost")
+            e.clicked.connect(lambda _=False, n=n: self._edit(n))
+            r = QPushButton("Delete")
+            r.setObjectName("Ghost")
+            r.clicked.connect(lambda _=False, n=n: self._remove(n))
+            h.addWidget(e)
+            h.addWidget(r)
+            self.box.addWidget(w)
+
+
 class SettingsPage(QWidget):
     changed = Signal(str)
     key_result = Signal(str, bool)
@@ -911,6 +1002,15 @@ class SettingsPage(QWidget):
         self.ollama = QLineEdit(s.ollama_model)
         self.ollama.editingFinished.connect(lambda: self._set("ollama_model", self.ollama.text().strip()))
         l.addWidget(row("Ollama model", "Install Ollama, then run:  ollama pull qwen2.5:3b", self.ollama))
+        lay.addWidget(f)
+
+        # --- command presets
+        f, l = card()
+        l.addWidget(label("Command Mode presets", "H2"))
+        l.addWidget(label("Select text, hold the Command Mode keys and say a preset name, e.g. \"shorter\" or "
+                          "\"make it more formal\". Utter sends the full instruction to the AI.", "Small", wrap=True))
+        self.presets = CommandPresetsBox()
+        l.addWidget(self.presets)
         lay.addWidget(f)
 
         # --- general

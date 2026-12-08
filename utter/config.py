@@ -41,6 +41,17 @@ STYLE_LABELS = {
 }
 
 
+# Command Mode presets: say the short name, the AI gets the full instruction.
+COMMAND_PRESETS = {
+    "shorter": "Make this shorter and more concise. Keep the meaning and the language.",
+    "fix grammar": "Fix grammar, spelling and punctuation only. Keep the wording and the language.",
+    "translate to English": "Translate this into natural, fluent English.",
+    "more formal": "Rewrite this in a polite, professional tone.",
+    "more friendly": "Rewrite this in a warm, friendly, casual tone.",
+    "bullet points": "Turn this into a short bulleted list of the key points.",
+}
+
+
 @dataclass
 class Settings:
     # Hotkeys
@@ -72,6 +83,7 @@ class Settings:
     dictionary: list = field(default_factory=list)      # ["Kubernetes", "OpenAI"]
     replacements: dict = field(default_factory=dict)    # {"cloud code": "Claude Code"}
     snippets: dict = field(default_factory=dict)        # {"my email": "me@x.com"}
+    command_presets: dict = field(default_factory=lambda: dict(COMMAND_PRESETS))  # Command Mode shortcuts
 
     # Behaviour
     sounds: bool = True
