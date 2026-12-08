@@ -33,7 +33,7 @@ Each item is one small, real, tested change = one commit + push.
 ## Day 4: Features
 - [x] 22. Export history to CSV and Markdown
 - [x] 23. Import / export dictionary, replacements and snippets as JSON
-- [ ] 24. Snippet variables: {date}, {time}, {day}
+- [x] 24. Snippet variables: {date}, {time}, {day}
 - [ ] 25. Command Mode quick presets list in Settings ("make shorter", "fix grammar", "translate to English"…)
 - [ ] 26. Quiet-voice boost: normalise very quiet recordings before transcription
 - [ ] 27. Setting for maximum recording length (default 6 min)

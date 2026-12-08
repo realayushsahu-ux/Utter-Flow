@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from datetime import datetime
 
 FILLERS = r"\b(?:u+m+|u+h+m*|e+r+m+|a+h+|h+m+|mm+|uh-huh)\b"
 _FILLER_RE = re.compile(r"[,\s]*" + FILLERS + r"[,.]?", re.IGNORECASE)
@@ -94,11 +95,27 @@ def apply_dictionary_case(text: str, words: list) -> str:
     return text
 
 
+_SNIPPET_VAR_RE = re.compile(r"\{(date|time|day)\}", re.IGNORECASE)
+
+
+def fill_snippet_vars(text: str, now: datetime | None = None) -> str:
+    """Fill {date}, {time} and {day} in a snippet; other braces are left alone."""
+    if "{" not in text:
+        return text
+    now = now or datetime.now()
+    values = {
+        "date": f"{now.day} {now:%B %Y}",                            # 8 December 2026
+        "time": f"{now.hour % 12 or 12}:{now:%M} {'AM' if now.hour < 12 else 'PM'}",
+        "day": f"{now:%A}",                                          # Tuesday
+    }
+    return _SNIPPET_VAR_RE.sub(lambda m: values[m.group(1).lower()], text)
+
+
 def match_snippet(text: str, snippets: dict) -> str | None:
     norm = re.sub(r"[^\w\s]", "", text).strip().lower()
     for trigger, expansion in snippets.items():
         if norm == re.sub(r"[^\w\s]", "", trigger).strip().lower():
-            return expansion
+            return fill_snippet_vars(expansion)
     return None
 
 
@@ -106,7 +123,7 @@ def expand_inline_snippets(text: str, snippets: dict) -> str:
     for trigger, expansion in sorted(snippets.items(), key=lambda kv: -len(kv[0])):
         if trigger.strip():
             text = re.sub(r"(?<!\w)" + re.escape(trigger.strip()) + r"(?!\w)",
-                          lambda _m, e=expansion: e, text, flags=re.IGNORECASE)
+                          lambda _m, e=expansion: fill_snippet_vars(e), text, flags=re.IGNORECASE)
     return text
 
 

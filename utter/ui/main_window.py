@@ -609,6 +609,7 @@ class SnippetDialog(QDialog):
         self.text.setPlaceholderText("e.g. https://cal.com/you/30min")
         self.text.setMinimumHeight(120)
         v.addWidget(self.text)
+        v.addWidget(label("Tip: {date}, {time} and {day} are filled in when the snippet is used.", "Muted"))
         bb = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
