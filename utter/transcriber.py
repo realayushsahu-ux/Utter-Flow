@@ -99,7 +99,7 @@ class Transcriber:
         # trim near-silent audio quickly
         if float(np.max(np.abs(audio))) < 0.01:
             return ""
-        audio = trim_silence(audio)
+        audio = boost_quiet(trim_silence(audio))
         if s.engine == "groq" and s.groq_api_key:
             for attempt in range(2):          # one quick retry for network blips / Groq hiccups
                 try:
@@ -131,6 +131,22 @@ def trim_silence(audio: np.ndarray, frame: int = 320) -> np.ndarray:
     a = max(0, (voiced[0] - 10) * frame)
     b = min(len(audio), (voiced[-1] + 11) * frame)
     return audio[a:b]
+
+
+def boost_quiet(audio: np.ndarray, target: float = 0.5, quiet_below: float = 0.25,
+                max_gain: float = 10.0) -> np.ndarray:
+    """Raise very quiet recordings (soft voice, far mic) so Whisper hears them clearly.
+
+    Only touches audio whose peak is below `quiet_below`; gain is capped so
+    background hiss is not blown up. Normal-volume audio is returned unchanged.
+    """
+    if audio.size == 0:
+        return audio
+    peak = float(np.max(np.abs(audio)))
+    if peak <= 0 or peak >= quiet_below:
+        return audio
+    gain = min(max_gain, target / peak)
+    return np.clip(audio * gain, -1.0, 1.0).astype(np.float32)
 
 
 def whisper_lang(s):
