@@ -108,4 +108,43 @@ class SettingsStore:
             tmp.replace(SETTINGS_FILE)
 
 
+VOCAB_KEYS = ("dictionary", "replacements", "snippets")
+
+
+def export_vocab(s: Settings) -> str:
+    """Dictionary words, replacements and snippets as a JSON backup (nothing else from settings)."""
+    data = {"utter_vocab": 1, "dictionary": list(s.dictionary),
+            "replacements": dict(s.replacements), "snippets": dict(s.snippets)}
+    return json.dumps(data, indent=2, ensure_ascii=False)
+
+
+def import_vocab(s: Settings, text: str) -> dict:
+    """Merge a JSON backup into settings (existing entries are kept, same keys get the file's value).
+    Returns how many entries were added/updated per section. Raises ValueError on a bad file."""
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as e:
+        raise ValueError(f"Not a valid JSON file ({e.msg}).") from None
+    if not isinstance(data, dict) or not any(k in data for k in VOCAB_KEYS):
+        raise ValueError("This file has no dictionary, replacements or snippets.")
+    words = data.get("dictionary", [])
+    reps = data.get("replacements", {})
+    snips = data.get("snippets", {})
+    if not isinstance(words, list) or not isinstance(reps, dict) or not isinstance(snips, dict):
+        raise ValueError("This file isn't in Utter's format.")
+    counts = {k: 0 for k in VOCAB_KEYS}
+    for w in words:
+        w = str(w).strip()
+        if w and w not in s.dictionary:
+            s.dictionary.append(w)
+            counts["dictionary"] += 1
+    for key, target in (("replacements", s.replacements), ("snippets", s.snippets)):
+        for a, b in (reps if key == "replacements" else snips).items():
+            a, b = str(a).strip(), str(b)
+            if a and b.strip() and target.get(a) != b:
+                target[a] = b
+                counts[key] += 1
+    return counts
+
+
 settings = SettingsStore()

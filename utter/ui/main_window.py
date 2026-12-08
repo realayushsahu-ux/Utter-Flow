@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QComboBox, QFileDi
                                QProgressBar, QPushButton, QScrollArea, QStackedWidget, QVBoxLayout, QWidget,
                                QDialog, QDialogButtonBox)
 
-from ..config import CATEGORIES, CATEGORY_LABELS, app_key, settings
+from ..config import CATEGORIES, CATEGORY_LABELS, app_key, export_vocab, import_vocab, settings
 from ..store import export_history
 from .logo import app_icon, logo_pixmap
 from .theme import c as theme_color, is_dark
@@ -444,8 +444,19 @@ class DictionaryPage(QWidget):
         outer.setContentsMargins(0, 0, 0, 0)
         inner, lay = page_layout()
         outer.addWidget(scroll_page(inner))
-        lay.addWidget(label("Dictionary", "H1"))
-        lay.addWidget(label("Teach Utter names, brands and jargon so it spells them right every time.", "Muted"))
+        top = QHBoxLayout()
+        tv = QVBoxLayout()
+        tv.addWidget(label("Dictionary", "H1"))
+        tv.addWidget(label("Teach Utter names, brands and jargon so it spells them right every time.", "Muted"))
+        top.addLayout(tv, 1)
+        for text, tip, fn in (("Import", "Add words, replacements and snippets from a JSON file", self._import),
+                              ("Export", "Save your words, replacements and snippets as a JSON file", self._export)):
+            btn = QPushButton(text)
+            btn.setObjectName("Ghost")
+            btn.setToolTip(tip)
+            btn.clicked.connect(fn)
+            top.addWidget(btn, 0, Qt.AlignBottom)
+        lay.addLayout(top)
 
         f, l = card()
         l.addWidget(label("Words", "H2"))
@@ -482,6 +493,35 @@ class DictionaryPage(QWidget):
         lay.addWidget(f2)
         lay.addStretch()
         self.refresh()
+
+    def _export(self) -> None:
+        path, _ = QFileDialog.getSaveFileName(self, "Export dictionary", "utter-dictionary.json", "JSON (*.json)")
+        if not path:
+            return
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(export_vocab(settings.s))
+        except OSError as e:
+            QMessageBox.warning(self, "Export dictionary", f"Couldn't save the file:\n{e}")
+
+    def _import(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(self, "Import dictionary", "", "JSON (*.json)")
+        if not path:
+            return
+        try:
+            with open(path, encoding="utf-8-sig") as f:
+                counts = import_vocab(settings.s, f.read())
+        except (OSError, ValueError) as e:
+            QMessageBox.warning(self, "Import dictionary", f"Couldn't import the file:\n{e}")
+            return
+        settings.save()
+        self.refresh()
+        win = self.window()
+        if hasattr(win, "snippets"):
+            win.snippets.refresh()
+        QMessageBox.information(self, "Import dictionary",
+                                f"Added or updated {counts['dictionary']} words, {counts['replacements']} replacements "
+                                f"and {counts['snippets']} snippets.")
 
     def _add_word(self) -> None:
         w = self.word.text().strip()
