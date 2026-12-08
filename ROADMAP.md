@@ -37,7 +37,7 @@ The schedule keeps running after day 7: new requests go in **Your requests** at 
 - [x] 24. Snippet variables: {date}, {time}, {day}
 - [x] 25. Command Mode quick presets list in Settings ("make shorter", "fix grammar", "translate to English"…)
 - [x] 26. Quiet-voice boost: normalise very quiet recordings before transcription
-- [ ] 27. Setting for maximum recording length (default 6 min)
+- [x] 27. Setting for maximum recording length (default 6 min)
 - [ ] 28. Suggest dictionary words: names the user often dictates that Whisper spells inconsistently
 
 ## Day 5: Speed

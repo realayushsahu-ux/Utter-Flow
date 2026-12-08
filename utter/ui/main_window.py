@@ -10,7 +10,8 @@ from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QComboBox, QFileDi
                                QProgressBar, QPushButton, QScrollArea, QStackedWidget, QVBoxLayout, QWidget,
                                QDialog, QDialogButtonBox)
 
-from ..config import CATEGORIES, CATEGORY_LABELS, COMMAND_PRESETS, app_key, export_vocab, import_vocab, settings
+from ..config import (CATEGORIES, CATEGORY_LABELS, COMMAND_PRESETS, RECORD_LIMIT_CHOICES, app_key, export_vocab,
+                      import_vocab, settings)
 from ..store import export_history
 from .logo import app_icon, logo_pixmap
 from .theme import c as theme_color, is_dark
@@ -1034,6 +1035,18 @@ class SettingsPage(QWidget):
         self.pill_pos.setCurrentIndex(1 if s.pill_position == "top" else 0)
         self.pill_pos.currentIndexChanged.connect(lambda: self._set("pill_position", self.pill_pos.currentData()))
         l.addWidget(row("Bar position", "Where the Utter bar sits on your screen.", self.pill_pos))
+        self.rec_limit = QComboBox()
+        choices = list(RECORD_LIMIT_CHOICES)
+        if s.max_record_minutes not in choices and isinstance(s.max_record_minutes, int):
+            choices = sorted(choices + [s.max_record_minutes])   # keep a hand-edited value selectable
+        for m in choices:
+            self.rec_limit.addItem(f"{m} minutes", m)
+        i = self.rec_limit.findData(s.max_record_minutes)
+        self.rec_limit.setCurrentIndex(i if i >= 0 else self.rec_limit.findData(6))
+        self.rec_limit.currentIndexChanged.connect(
+            lambda: self._set("max_record_minutes", self.rec_limit.currentData()))
+        l.addWidget(row("Maximum recording length", "Recording stops and is typed out by itself after this long.",
+                        self.rec_limit))
         lay.addWidget(f)
         lay.addStretch()
 

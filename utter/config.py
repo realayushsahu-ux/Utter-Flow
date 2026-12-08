@@ -52,6 +52,23 @@ COMMAND_PRESETS = {
 }
 
 
+# Choices for the maximum recording length (minutes); recording stops by itself after this.
+RECORD_LIMIT_CHOICES = (2, 4, 6, 10, 15, 30)
+DEFAULT_RECORD_MINUTES = 6
+
+
+def record_limit_seconds(minutes) -> int:
+    """Maximum recording length in seconds. Bad or out-of-range values fall back to
+    the nearest sensible limit (1-30 minutes; non-numbers -> the 6 minute default)."""
+    try:
+        m = float(minutes)
+    except (TypeError, ValueError):
+        m = DEFAULT_RECORD_MINUTES
+    if m != m:                                   # NaN
+        m = DEFAULT_RECORD_MINUTES
+    return int(min(max(m, 1), 30) * 60)
+
+
 @dataclass
 class Settings:
     # Hotkeys
@@ -90,6 +107,7 @@ class Settings:
     show_idle_pill: bool = True
     pill_position: str = "bottom"           # bottom | top (centre of the screen)
     restore_clipboard: bool = True
+    max_record_minutes: int = DEFAULT_RECORD_MINUTES  # recording stops by itself after this
     launch_at_startup: bool = False
     onboarded: bool = False
     tips_dismissed: bool = False            # Home "How to use" cards closed by the user

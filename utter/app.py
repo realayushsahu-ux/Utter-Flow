@@ -11,7 +11,7 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
 from . import ai, audio, formatter, system
-from .config import APP_DIR, settings
+from .config import APP_DIR, record_limit_seconds, settings
 from .hotkey import HotkeyManager
 from .store import History
 from .transcriber import Transcriber, is_hallucination, strip_trailing_hallucination
@@ -20,7 +20,6 @@ from .ui.main_window import MainWindow, pretty_combo
 from .ui.overlay import Overlay
 from .ui import theme
 
-MAX_SECONDS = 6 * 60
 LOG = APP_DIR / "utter.log"
 LOG_MAX_BYTES = 1_000_000
 JOIN_SECONDS = 60
@@ -261,7 +260,7 @@ class UtterApp:
             audio.play("start")
         self.overlay.set_state("recording", mode)
         self.tray.setIcon(tray_icon(True))
-        self._limit.start(MAX_SECONDS * 1000)
+        self._limit.start(record_limit_seconds(settings.s.max_record_minutes) * 1000)
 
     def _lock(self) -> None:
         if self.recorder.active:
