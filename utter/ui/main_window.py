@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QComboBox, QFileDi
 
 from ..config import (CATEGORIES, CATEGORY_LABELS, COMMAND_PRESETS, RECORD_LIMIT_CHOICES, app_key, export_vocab,
                       import_vocab, settings)
-from ..store import export_history
+from ..store import export_history, suggest_dictionary_words
 from .logo import app_icon, logo_pixmap
 from .theme import c as theme_color, is_dark
 
@@ -472,6 +472,11 @@ class DictionaryPage(QWidget):
         l.addLayout(add)
         self.chips = FlowLayoutWidget()
         l.addWidget(self.chips)
+        self.suggest_title = label("Suggested from your dictations (click to add)", "Small")
+        self.suggest_title.setToolTip("Names Utter has spelled more than one way. Adding one locks in that spelling.")
+        l.addWidget(self.suggest_title)
+        self.suggestions = FlowLayoutWidget()
+        l.addWidget(self.suggestions)
         lay.addWidget(f)
 
         f2, l2 = card()
@@ -532,6 +537,24 @@ class DictionaryPage(QWidget):
         self.word.clear()
         self.refresh()
 
+    def suggested_words(self) -> list[str]:
+        history = getattr(self.app, "history", None)
+        if history is None:
+            return []
+        known = list(settings.s.dictionary) + list(settings.s.replacements) + list(settings.s.replacements.values())
+        return suggest_dictionary_words(history.raw_texts(), known)
+
+    def _refresh_suggestions(self) -> None:
+        def accept(w):
+            if w not in settings.s.dictionary:
+                settings.s.dictionary.append(w)
+                settings.save()
+            self.refresh()
+        words = self.suggested_words()
+        self.suggestions.set_items([("+  " + w, (lambda _=False, w=w: accept(w))) for w in words])
+        self.suggest_title.setVisible(bool(words))
+        self.suggestions.setVisible(bool(words))
+
     def _add_rep(self) -> None:
         a, b = self.src.text().strip(), self.dst.text().strip()
         if a and b:
@@ -549,6 +572,7 @@ class DictionaryPage(QWidget):
             self.refresh()
         self.chips.set_items([(w + "  ×", (lambda _=False, w=w: remove_word(w))) for w in settings.s.dictionary],
                              empty="No words yet.")
+        self._refresh_suggestions()
         while self.reps.count():
             it = self.reps.takeAt(0)
             if it.widget():
@@ -1204,6 +1228,8 @@ class MainWindow(QMainWindow):
         self.nav[i].setChecked(True)
         if i == 0:
             self.home.refresh()
+        elif i == 1:
+            self.dictionary.refresh()  # pick up new name suggestions from recent dictations
 
     def set_status(self, text: str) -> None:
         self.status.setText(text)

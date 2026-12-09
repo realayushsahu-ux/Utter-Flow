@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 import datetime as dt
 import io
+import re
 import sqlite3
 import threading
 import time
@@ -68,6 +69,12 @@ class History:
                 totals[d] += words or 0
         return list(totals.items())
 
+    def raw_texts(self, limit: int = 500) -> list[str]:
+        """What Whisper heard (falls back to the cleaned text), newest first."""
+        with self._lock:
+            rows = self.db.execute("SELECT raw, final FROM dictations ORDER BY ts DESC LIMIT ?", (limit,)).fetchall()
+        return [raw or final or "" for raw, final in rows]
+
     def stats(self) -> dict:
         with self._lock:
             words, secs, n = self.db.execute(
@@ -87,6 +94,46 @@ class History:
         saved_min = max(0, words / 40 - secs / 60)
         return {"words": words, "wpm": wpm, "streak": streak, "count": n,
                 "week": week, "saved_min": saved_min}
+
+
+_WORD = re.compile(r"[^\W\d_][\w'’-]*")
+
+
+def _sound_key(word: str) -> str:
+    """Rough spelling-independent key so 'Priyanka', 'Priyanca' and 'Pryanka' land together."""
+    w = re.sub(r"[^a-z]", "", word.casefold())
+    for a, b in (("ph", "f"), ("ck", "k"), ("c", "k"), ("q", "k"), ("z", "s"), ("y", "i"), ("w", "v"), ("h", "")):
+        w = w.replace(a, b)
+    w = re.sub(r"(.)\1+", r"\1", w)
+    return w[:1] + re.sub(r"[aeiou]", "", w[1:])
+
+
+def suggest_dictionary_words(texts: list[str], known: list[str] = (), min_count: int = 3,
+                             limit: int = 8) -> list[str]:
+    """Names that show up capitalised mid-sentence with two or more spellings (e.g. 'Priyanka' / 'Priyanca').
+
+    Returns the most used spelling of each, most frequent first, skipping words already in `known`."""
+    groups: dict[str, dict[str, int]] = {}
+    for text in texts:
+        for sentence in re.split(r"[.!?\n]+", text or ""):
+            for i, m in enumerate(_WORD.finditer(sentence)):
+                w = m.group().strip("'’-")
+                if i == 0 or len(w) < 3 or not w[0].isupper() or w.isupper() and len(w) < 4:
+                    continue
+                key = _sound_key(w)
+                if len(key) >= 2:
+                    variants = groups.setdefault(key, {})
+                    variants[w] = variants.get(w, 0) + 1
+    known_keys = {_sound_key(k) for k in known if k}
+    found = []
+    for key, variants in groups.items():
+        total = sum(variants.values())
+        if len(variants) < 2 or total < min_count or key in known_keys:
+            continue
+        best = max(variants.items(), key=lambda kv: (kv[1], kv[0]))[0]
+        found.append((total, best))
+    found.sort(key=lambda t: (-t[0], t[1]))
+    return [w for _n, w in found[:limit]]
 
 
 EXPORT_COLUMNS = ["date", "time", "app", "mode", "text", "original", "words", "seconds"]
