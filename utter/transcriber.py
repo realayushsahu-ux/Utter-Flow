@@ -11,6 +11,7 @@ import wave
 import numpy as np
 import requests
 
+from . import net
 from .audio import SAMPLE_RATE
 
 
@@ -82,7 +83,7 @@ class Transcriber:
         p = _prompt(s)
         if p:
             data["prompt"] = p[:800]
-        r = requests.post(
+        r = net.groq_session().post(
             "https://api.groq.com/openai/v1/audio/transcriptions",
             headers={"Authorization": f"Bearer {s.groq_api_key}"},
             files={"file": ("audio.wav", buf.getvalue(), "audio/wav")},

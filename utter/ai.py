@@ -7,6 +7,8 @@ import re
 
 import requests
 
+from . import net
+
 POLISH_PROMPT = """You clean up dictated text. Rules:
 - Remove filler words, stutters and false starts.
 - When the speaker corrects themselves ("at 5, no wait, 6" / "actually make it ..."), keep ONLY the final intent.
@@ -41,8 +43,8 @@ _available: list[str] | None = None
 def _groq_models(key: str) -> list[str]:
     global _available
     if _available is None:
-        r = requests.get("https://api.groq.com/openai/v1/models",
-                         headers={"Authorization": f"Bearer {key}"}, timeout=10)
+        r = net.groq_session().get("https://api.groq.com/openai/v1/models",
+                                     headers={"Authorization": f"Bearer {key}"}, timeout=10)
         r.raise_for_status()
         _available = [m["id"] for m in r.json()["data"]
                       if "whisper" not in m["id"] and "guard" not in m["id"] and "orpheus" not in m["id"]]
@@ -66,8 +68,8 @@ def _groq_chat(prompt: str, s, timeout: float, smart: bool) -> str:
             body.update(reasoning_effort="low", include_reasoning=False)
         elif "qwen3" in model:
             body.update(reasoning_effort="none")
-        r = requests.post("https://api.groq.com/openai/v1/chat/completions",
-                          headers={"Authorization": f"Bearer {s.groq_api_key}"}, json=body, timeout=timeout)
+        r = net.groq_session().post("https://api.groq.com/openai/v1/chat/completions",
+                                    headers={"Authorization": f"Bearer {s.groq_api_key}"}, json=body, timeout=timeout)
         if r.status_code in (400, 404):      # model retired / renamed -> try the next one
             last = r
             continue

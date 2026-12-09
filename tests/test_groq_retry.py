@@ -41,7 +41,7 @@ def _script(monkeypatch, calls, outcomes):
         if isinstance(o, Exception):
             raise o
         return o
-    monkeypatch.setattr(tr.requests, "post", fake_post)
+    monkeypatch.setattr(tr.net, "groq_session", lambda: type("FakeSession", (), {"post": staticmethod(fake_post)})())
 
 
 def test_success_first_try(setup):

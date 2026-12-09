@@ -1123,10 +1123,10 @@ class SettingsPage(QWidget):
         self.key_status.setText("Checking…")
 
         def work():
-            import requests
+            from .. import net
             try:
-                r = requests.get("https://api.groq.com/openai/v1/models",
-                                 headers={"Authorization": f"Bearer {k}"}, timeout=10)
+                r = net.groq_session().get("https://api.groq.com/openai/v1/models",
+                                           headers={"Authorization": f"Bearer {k}"}, timeout=10)
                 if r.ok:
                     self.key_result.emit("Key works ✓  Dictation now uses Groq (fast)", True)
                 elif r.status_code == 401:
