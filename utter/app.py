@@ -14,6 +14,7 @@ from . import ai, audio, formatter, system
 from .config import APP_DIR, record_limit_seconds, settings
 from .hotkey import HotkeyManager
 from .store import History
+from .timing import StageTimes
 from .transcriber import Transcriber, is_hallucination, strip_trailing_hallucination
 from .ui.logo import app_icon, tray_icon
 from .ui.main_window import MainWindow, pretty_combo
@@ -123,6 +124,7 @@ class UtterApp:
         self.qapp = qapp
         self.b = Bridge()
         self.history = History()
+        self.timings = StageTimes()
         self.recorder = audio.Recorder()
         self.recorder.on_level = self.on_level
         self.transcriber = Transcriber()
@@ -342,20 +344,29 @@ class UtterApp:
                 self.b.failed.emit("quiet")
                 return
             raw = strip_trailing_hallucination(raw, seconds)
+            ai_time = None   # seconds spent waiting on the AI, None when no AI call was made
             if s.roman_hindi and ai.has_devanagari(raw):
+                ta = time.time()
                 raw = ai.romanize(raw, s)
+                ai_time = time.time() - ta
             style = s.styles.get(ctx[2], "formal")
             if mode == "command":
                 if s.ai_provider == "ollama" and not ai.ollama_available():
                     raise RuntimeError("Command Mode needs AI - add a Groq key or start Ollama")
+                ta = time.time()
                 final = ai.command(raw, selected, s)
+                ai_time = (ai_time or 0) + time.time() - ta
             else:
                 final = formatter.format_text(raw, s, style)
                 if s.ai_polish and final and formatter.match_snippet(raw, s.snippets) is None:
+                    ta = time.time()
                     final = ai.polish(final, s, style)
+                    ai_time = (ai_time or 0) + time.time() - ta
                     final = formatter.apply_style(formatter.apply_dictionary_case(final, s.dictionary), style)
-            log(f"[{mode}] {ctx[0]} {seconds:.1f}s audio, stt {t1 - t0:.2f}s, total {time.time() - t0:.2f}s")
+            ai_log = f", ai {ai_time:.2f}s" if ai_time is not None else ""
+            log(f"[{mode}] {ctx[0]} {seconds:.1f}s audio, stt {t1 - t0:.2f}s{ai_log}, total {time.time() - t0:.2f}s")
             self.b.done.emit({"raw": raw, "final": final, "seconds": seconds, "mode": mode,
+                              "stt_time": t1 - t0, "ai_time": ai_time,
                               "app": system.friendly_app(ctx[0], ctx[1]), "proc": ctx[0],
                               "notice": self.transcriber.last_notice})
         except Exception as e:
@@ -372,8 +383,13 @@ class UtterApp:
         pasted = text
         if r["mode"] == "dictate":
             pasted = join_space(text, self._last_paste, r.get("proc", ""), time.time())
+        self.timings.add("record", r.get("seconds"))
+        self.timings.add("stt", r.get("stt_time"))
+        self.timings.add("ai", r.get("ai_time"))
         try:
+            tp = time.time()
             system.paste_text(pasted, self.qapp.clipboard(), settings.s.restore_clipboard)
+            self.timings.add("paste", time.time() - tp)
             self._last_paste = (r.get("proc", ""), time.time(), pasted) if r["mode"] == "dictate" else None
         except Exception as e:
             log("paste error: " + repr(e))

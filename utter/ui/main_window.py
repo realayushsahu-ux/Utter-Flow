@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QComboBox, QFileDi
 from ..config import (CATEGORIES, CATEGORY_LABELS, COMMAND_PRESETS, RECORD_LIMIT_CHOICES, app_key, export_vocab,
                       import_vocab, settings)
 from ..store import export_history, suggest_dictionary_words
+from ..timing import StageTimes
 from .logo import app_icon, logo_pixmap
 from .theme import c as theme_color, is_dark
 
@@ -1072,12 +1073,26 @@ class SettingsPage(QWidget):
         l.addWidget(row("Maximum recording length", "Recording stops and is typed out by itself after this long.",
                         self.rec_limit))
         lay.addWidget(f)
+
+        # --- speed
+        f, l = card()
+        l.addWidget(label("Speed", "H2"))
+        self.speed = label("", "H3", wrap=True)
+        l.addWidget(label("Average time per step for your dictations since Utter started.", "Small", wrap=True))
+        l.addWidget(self.speed)
+        self.refresh_speed()
+        lay.addWidget(f)
         lay.addStretch()
 
         self._mic_timer = QTimer(self, interval=40, timeout=self._poll_level)
         self._level = 0.0
 
     # ----------------------------------------------------------------
+    def refresh_speed(self) -> None:
+        timings = getattr(self.app, "timings", None)
+        text = timings.summary() if isinstance(timings, StageTimes) else ""
+        self.speed.setText(text or "No dictations yet this session.")
+
     def _set(self, key: str, value) -> None:
         setattr(settings.s, key, value)
         settings.save()
@@ -1230,6 +1245,8 @@ class MainWindow(QMainWindow):
             self.home.refresh()
         elif i == 1:
             self.dictionary.refresh()  # pick up new name suggestions from recent dictations
+        elif i == 4:
+            self.settings_page.refresh_speed()
 
     def set_status(self, text: str) -> None:
         self.status.setText(text)

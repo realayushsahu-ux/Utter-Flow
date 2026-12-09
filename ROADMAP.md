@@ -41,7 +41,7 @@ The schedule keeps running after day 7: new requests go in **Your requests** at 
 - [x] 28. Suggest dictionary words: names the user often dictates that Whisper spells inconsistently
 
 ## Day 5: Speed
-- [ ] 29. Log time per stage (record, upload, AI cleanup, paste) and show the average in Settings
+- [x] 29. Log time per stage (record, upload, AI cleanup, paste) and show the average in Settings
 - [ ] 30. Reuse one HTTP connection (requests.Session) for all Groq calls
 - [ ] 31. 300 ms pre-roll buffer so the first word is never cut off
 - [ ] 32. Skip AI cleanup when the text is already clean (short, no fillers/corrections)
