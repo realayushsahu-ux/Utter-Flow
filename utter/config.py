@@ -86,6 +86,7 @@ class Settings:
     groq_api_key: str = ""
     groq_model: str = "whisper-large-v3-turbo"
     mic_device: str = ""                    # "" = system default
+    instant_start: bool = False             # keep the mic open so the 0.3 s before the hotkey is kept
 
     # Text
     remove_fillers: bool = True

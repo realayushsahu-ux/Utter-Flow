@@ -1050,6 +1050,9 @@ class SettingsPage(QWidget):
                 ("sounds", "Sounds", "A soft chime when dictation starts and stops."),
                 ("show_idle_pill", "Show the Utter bar", "Keep the small pill visible on screen."),
                 ("restore_clipboard", "Keep my clipboard", "Put back what you had copied after inserting text."),
+                ("instant_start", "Instant start",
+                 "Keep the microphone open so the moment just before the shortcut is heard too. "
+                 "Windows shows the mic as in use while this is on."),
                 ("launch_at_startup", "Launch at startup", "Start Utter when you sign in to Windows.")):
             t = Toggle(getattr(s, key))
             t.toggled.connect(lambda v, k=key: self._set(k, v))
@@ -1174,6 +1177,7 @@ class SettingsPage(QWidget):
             self._mic_timer.stop()
             self.app.recorder.stop(discard=True)
             self.app.recorder.on_level = self.app.on_level
+            self.app._warm_mic()
             self.meter.setValue(0)
             self.test_btn.setText("Test mic")
 

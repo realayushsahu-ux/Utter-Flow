@@ -165,6 +165,7 @@ class UtterApp:
         self._limit = QTimer(singleShot=True, timeout=self._stop)
 
         self._load_model()
+        self._warm_mic()
         if not settings.s.onboarded:
             settings.s.onboarded = True
             settings.save()
@@ -213,11 +214,26 @@ class UtterApp:
             self.overlay.set_position(s.pill_position)
         elif key in ("local_model", "engine", "groq_api_key"):
             self._load_model()
+        elif key in ("instant_start", "mic_device"):
+            self._warm_mic()
         elif key == "launch_at_startup":
             try:
                 system.set_startup(s.launch_at_startup)
             except Exception as e:
                 log(f"startup toggle failed: {e}")
+
+    def _warm_mic(self) -> None:
+        """Instant start: keep the mic open while idle (pre-roll); otherwise release it."""
+        if self.recorder.active:
+            return
+        if not settings.s.instant_start:
+            if self.recorder.warm_open:
+                self.recorder.stop(discard=True)
+            return
+        try:
+            self.recorder.warm(settings.s.mic_device)
+        except Exception as e:
+            log("mic warm-up failed: " + repr(e))
 
     def _make_tray(self) -> None:
         self.tray = QSystemTrayIcon(tray_icon(False))
@@ -273,7 +289,7 @@ class UtterApp:
         self.ctx = (proc, title, system.categorize(proc, title, settings.s.custom_apps))
         try:
             self.recorder.on_level = self.on_level
-            self.recorder.start(settings.s.mic_device)
+            self.recorder.start(settings.s.mic_device, preroll=settings.s.instant_start)
         except Exception as e:
             log("mic error: " + repr(e))
             self.hotkeys.state = "idle"
@@ -311,7 +327,7 @@ class UtterApp:
         self._limit.stop()
         self.hotkeys.state = "idle"
         was = self.recorder.active
-        self.recorder.stop(discard=True)
+        self.recorder.stop(discard=True, keep_warm=settings.s.instant_start)
         self.tray.setIcon(tray_icon(False))
         if was:
             self.overlay.set_state("idle", "dictate")
@@ -322,7 +338,7 @@ class UtterApp:
         if not self.recorder.active:
             return
         seconds = time.time() - self.recorder.started_at
-        pcm = self.recorder.stop()
+        pcm = self.recorder.stop(keep_warm=settings.s.instant_start)
         self.tray.setIcon(tray_icon(False))
         if settings.s.sounds:
             audio.play("stop")

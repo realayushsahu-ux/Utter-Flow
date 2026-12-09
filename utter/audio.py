@@ -5,6 +5,7 @@ import threading
 import time
 import wave
 import winsound
+from collections import deque
 from typing import Callable, Optional
 
 import numpy as np
@@ -36,12 +37,23 @@ def list_input_devices() -> list[str]:
     return names
 
 
+PREROLL_SECONDS = 0.3
+
+
 class Recorder:
-    """Records 16 kHz mono float32. Calls on_level(0..1) ~30x/sec."""
+    """Records 16 kHz mono float32. Calls on_level(0..1) ~30x/sec.
+
+    With warm() the microphone stays open between dictations and the last
+    PREROLL_SECONDS of sound are kept, so start(preroll=True) begins with the
+    audio from just before the hotkey and the first word is never cut off."""
 
     def __init__(self) -> None:
         self._chunks: list[np.ndarray] = []
+        self._ring: deque[np.ndarray] = deque()
+        self._ring_len = 0
+        self._recording = False
         self._stream: Optional[sd.InputStream] = None
+        self._device = ""
         self._lock = threading.Lock()
         self.on_level: Callable[[float], None] = lambda v: None
         self.started_at = 0.0
@@ -54,14 +66,28 @@ class Recorder:
                 return i
         return None
 
-    def start(self, device_name: str = "") -> None:
-        self.stop(discard=True)
-        self._chunks = []
+    def _feed(self, mono: np.ndarray) -> bool:
+        """Store one block: into the recording, or into the pre-roll ring. True if recording."""
+        with self._lock:
+            if self._recording:
+                self._chunks.append(mono)
+                return True
+            self._ring.append(mono)
+            self._ring_len += len(mono)
+            keep = int(SAMPLE_RATE * PREROLL_SECONDS)
+            while self._ring and self._ring_len - len(self._ring[0]) >= keep:
+                self._ring_len -= len(self._ring.popleft())
+            return False
 
+    def _clear_ring(self) -> None:
+        self._ring.clear()
+        self._ring_len = 0
+
+    def _open(self, device_name: str) -> None:
         def cb(indata, frames, t, status):
             mono = indata[:, 0].copy()
-            with self._lock:
-                self._chunks.append(mono)
+            if not self._feed(mono):
+                return
             rms = float(np.sqrt(np.mean(mono ** 2)) + 1e-9)
             # map roughly -60dB..-10dB to 0..1
             db = 20 * np.log10(rms)
@@ -77,12 +103,43 @@ class Recorder:
                         samplerate=SAMPLE_RATE, channels=1, dtype="float32",
                         blocksize=512, device=dev, callback=cb)
                     self._stream.start()
-                    self.started_at = time.time()
+                    self._device = device_name
                     return
                 except Exception as e:
                     last_err = e
                     self._stream = None
         raise RuntimeError(f"No working microphone: {last_err}")
+
+    def _warm_ok(self, device_name: str) -> bool:
+        """An open, still-running stream on the wanted mic (it can die after sleep or unplugging)."""
+        if self._stream is None or self._device != device_name:
+            return False
+        try:
+            return bool(self._stream.active)
+        except Exception:
+            return False
+
+    def warm(self, device_name: str = "") -> None:
+        """Keep the mic open while idle, buffering the last PREROLL_SECONDS of sound."""
+        if self._recording:
+            return
+        if not self._warm_ok(device_name):
+            self._close()
+            with self._lock:
+                self._clear_ring()
+            self._open(device_name)
+
+    def start(self, device_name: str = "", preroll: bool = False) -> None:
+        if not (preroll and self._warm_ok(device_name)):
+            self.stop(discard=True)
+            with self._lock:
+                self._clear_ring()
+            self._open(device_name)
+        with self._lock:
+            self._chunks = list(self._ring) if preroll else []
+            self._clear_ring()
+            self._recording = True
+        self.started_at = time.time()
 
     def _candidates(self, device_name: str) -> list:
         """Chosen mic, then the system default, then every other input (WASAPI/DirectSound/MME)."""
@@ -106,7 +163,7 @@ class Recorder:
                 uniq.append(i)
         return uniq or [None]
 
-    def stop(self, discard: bool = False) -> np.ndarray:
+    def _close(self) -> None:
         if self._stream is not None:
             try:
                 self._stream.stop()
@@ -114,14 +171,26 @@ class Recorder:
             except Exception:
                 pass
             self._stream = None
+
+    def stop(self, discard: bool = False, keep_warm: bool = False) -> np.ndarray:
+        """End the recording. keep_warm leaves the mic open for the next pre-roll."""
+        if not (keep_warm and self._warm_ok(self._device)):
+            self._close()
         with self._lock:
+            self._recording = False
             audio = np.concatenate(self._chunks) if self._chunks else np.zeros(0, np.float32)
             self._chunks = []
+            self._clear_ring()
         return np.zeros(0, np.float32) if discard else audio
 
     @property
     def active(self) -> bool:
-        return self._stream is not None
+        """True while recording (a warm, idle mic does not count)."""
+        return self._recording and self._stream is not None
+
+    @property
+    def warm_open(self) -> bool:
+        return self._stream is not None and not self._recording
 
 
 # ---------------------------------------------------------------- UI sounds
