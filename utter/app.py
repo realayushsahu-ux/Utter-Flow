@@ -374,7 +374,8 @@ class UtterApp:
                 ai_time = (ai_time or 0) + time.time() - ta
             else:
                 final = formatter.format_text(raw, s, style)
-                if s.ai_polish and final and formatter.match_snippet(raw, s.snippets) is None:
+                if (s.ai_polish and final and formatter.match_snippet(raw, s.snippets) is None
+                        and not formatter.already_clean(raw)):
                     ta = time.time()
                     final = ai.polish(final, s, style)
                     ai_time = (ai_time or 0) + time.time() - ta

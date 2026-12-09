@@ -159,6 +159,26 @@ def apply_style(text: str, style: str) -> str:
     return text.strip()
 
 
+_FILLER_ANY = re.compile(FILLERS, re.IGNORECASE)
+# self-corrections the AI would resolve ("at 5, no wait, 6"), English and Hinglish
+_CORRECTION_RE = re.compile(
+    r"\b(?:wait|actually|i mean|sorry|scratch that|delete that|rather|no no|matlab|nahi nahi)\b",
+    re.IGNORECASE)
+_STUTTER_RE = re.compile(r"\b(\w+)[\s,]+\1\b", re.IGNORECASE)
+CLEAN_MAX_WORDS = 12
+
+
+def already_clean(raw: str) -> bool:
+    """True when the speech text is short and needs no AI cleanup: a single tidy sentence
+    with no fillers, stutters or self-corrections. Skipping the AI call saves a round trip."""
+    text = raw.strip()
+    if not text or len(text.split()) > CLEAN_MAX_WORDS:
+        return False
+    if not text[0].isupper() or text[-1] not in ".?!":
+        return False
+    return not (_FILLER_ANY.search(text) or _CORRECTION_RE.search(text) or _STUTTER_RE.search(text))
+
+
 def format_text(raw: str, s, style: str = "formal") -> str:
     text = raw.strip()
     if not text:

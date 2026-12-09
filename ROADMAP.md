@@ -44,7 +44,7 @@ The schedule keeps running after day 7: new requests go in **Your requests** at 
 - [x] 29. Log time per stage (record, upload, AI cleanup, paste) and show the average in Settings
 - [x] 30. Reuse one HTTP connection (requests.Session) for all Groq calls
 - [x] 31. 300 ms pre-roll buffer so the first word is never cut off
-- [ ] 32. Skip AI cleanup when the text is already clean (short, no fillers/corrections)
+- [x] 32. Skip AI cleanup when the text is already clean (short, no fillers/corrections)
 - [ ] 33. Lazy-import faster-whisper so the app starts faster when Groq is used
 - [ ] 34. Free the local model's memory after 15 minutes of Groq-only use
 - [ ] 35. Measure startup time and log it
