@@ -127,7 +127,7 @@ Every shortcut can be changed in Settings.
 
 ## Roadmap
 
-Upcoming improvements are listed in [ROADMAP.md](ROADMAP.md).
+Upcoming improvements are listed in [ROADMAP.md](ROADMAP.md); past changes are in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

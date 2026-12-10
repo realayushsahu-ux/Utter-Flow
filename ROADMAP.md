@@ -51,7 +51,7 @@ The schedule keeps running after day 7: new requests go in **Your requests** at 
 
 ## Day 6: Packaging
 - [x] 36. Version number + About section in Settings
-- [ ] 37. CHANGELOG.md (backfilled from git history)
+- [x] 37. CHANGELOG.md (backfilled from git history)
 - [ ] 38. GitHub Actions workflow running pyflakes + pytest on windows-latest
 - [ ] 39. Check GitHub releases for a newer version and show a small "Update available" note
 - [ ] 40. Inno Setup script (`installer.iss`) for a proper Windows installer
