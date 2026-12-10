@@ -10,7 +10,7 @@ from PySide6.QtCore import QObject, QTimer, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
-from . import ai, audio, formatter, system
+from . import STARTED, ai, audio, formatter, system
 from .config import APP_DIR, record_limit_seconds, settings
 from .hotkey import HotkeyManager
 from .store import History
@@ -105,6 +105,11 @@ def log(msg: str) -> None:
             f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + msg + "\n")
     except Exception:
         pass
+
+
+def startup_message(started: float, now: float) -> str:
+    """Log line for how long Utter took from launch until the event loop was running."""
+    return f"startup took {max(0.0, now - started):.2f}s"
 
 
 class Bridge(QObject):
@@ -464,4 +469,5 @@ def main() -> int:
         hints.colorSchemeChanged.connect(lambda _s: theme.apply(qapp))
     app = UtterApp(qapp, minimized="--minimized" in sys.argv)
     qapp._utter = app
+    QTimer.singleShot(0, lambda: log(startup_message(STARTED, time.perf_counter())))
     return qapp.exec()
