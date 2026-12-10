@@ -488,4 +488,5 @@ def main() -> int:
     app = UtterApp(qapp, minimized="--minimized" in sys.argv)
     qapp._utter = app
     QTimer.singleShot(0, lambda: log(startup_message(STARTED, time.perf_counter())))
+    QTimer.singleShot(15000, app.window.settings_page.check_for_updates)
     return qapp.exec()

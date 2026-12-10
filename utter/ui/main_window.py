@@ -908,6 +908,7 @@ class CommandPresetsBox(QWidget):
 class SettingsPage(QWidget):
     changed = Signal(str)
     key_result = Signal(str, bool)
+    update_found = Signal(str, str)
 
     def __init__(self, app) -> None:
         super().__init__()
@@ -1096,6 +1097,11 @@ class SettingsPage(QWidget):
         src = label(f'<a href="{REPO_URL}">Source code and updates on GitHub</a>', "Small")
         src.setOpenExternalLinks(True)
         l.addWidget(src)
+        self.update_label = label("", "Small", wrap=True)
+        self.update_label.setOpenExternalLinks(True)
+        self.update_label.setVisible(False)
+        l.addWidget(self.update_label)
+        self.update_found.connect(self.show_update)
         lay.addWidget(f)
         lay.addStretch()
 
@@ -1103,6 +1109,21 @@ class SettingsPage(QWidget):
         self._level = 0.0
 
     # ----------------------------------------------------------------
+    def check_for_updates(self) -> None:
+        """Ask GitHub for a newer release in the background; shows a note if there is one."""
+        def work():
+            from .. import updates
+            found = updates.latest_release()
+            if found:
+                self.update_found.emit(*found)
+        import threading
+        threading.Thread(target=work, daemon=True).start()
+
+    def show_update(self, tag: str, url: str) -> None:
+        self.update_label.setText(f'Update available: <a href="{url}">Utter {tag}</a>')
+        self.update_label.setStyleSheet("color:#1E8E3E;")
+        self.update_label.setVisible(True)
+
     def refresh_speed(self) -> None:
         timings = getattr(self.app, "timings", None)
         text = timings.summary() if isinstance(timings, StageTimes) else ""
