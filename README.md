@@ -87,6 +87,7 @@ Hold **Ctrl + Win**, talk, let go. Your words appear wherever your cursor is: Wh
 4. Speak Hindi? Set **Settings → Language → Hinglish**.
 
 Want a stand-alone `.exe`? Double-click **`Build Utter.exe.bat`**.
+For a proper installer, open **`installer.iss`** in [Inno Setup](https://jrsoftware.org/isinfo.php) after the build and press **Compile**.
 
 ## Shortcuts
 

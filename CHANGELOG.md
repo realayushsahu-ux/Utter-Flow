@@ -6,6 +6,7 @@ Numbers like (#12) point to the item in [ROADMAP.md](ROADMAP.md).
 ## [1.0.0] - unreleased
 
 ### 2026-12-10
+- Inno Setup script (`installer.iss`) for a per-user Windows installer (#40).
 - Settings shows an "Update available" note when GitHub has a newer release (#39).
 - Version number and an About card in Settings (#36).
 - Startup time is written to the log (#35).
