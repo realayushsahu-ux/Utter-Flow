@@ -163,6 +163,8 @@ class UtterApp:
         self._last_paste = None   # (process, time, text) of the last dictation pasted
         self._last_text = ""      # last finished dictation, for the "paste again" shortcut
         self._limit = QTimer(singleShot=True, timeout=self._stop)
+        self._idle_check = QTimer(interval=60_000, timeout=self._free_idle_model)
+        self._idle_check.start()
 
         self._load_model()
         self._warm_mic()
@@ -198,6 +200,16 @@ class UtterApp:
                 log("model load failed: " + traceback.format_exc())
                 self.b.model_ready.emit(f"Model failed to load: {e}")
         threading.Thread(target=work, daemon=True).start()
+
+    def _free_idle_model(self) -> bool:
+        """Groq mode only: release the offline fallback model after 15 min without using it."""
+        s = settings.s
+        if s.engine != "groq" or not s.groq_api_key or self.busy:
+            return False
+        if self.transcriber.unload_if_idle():
+            log("freed the local model's memory after 15 min of Groq-only use")
+            return True
+        return False
 
     def _model_ready(self, text: str) -> None:
         self.window.set_status(text)

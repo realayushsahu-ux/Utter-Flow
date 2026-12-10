@@ -16,6 +16,7 @@ from .audio import SAMPLE_RATE
 
 
 RETRY_DELAY = 0.3
+IDLE_UNLOAD_SECONDS = 15 * 60   # Groq-only use this long -> free the offline model's RAM
 BUSY_NOTICE = "Groq busy - using offline model"
 
 
@@ -31,11 +32,13 @@ class Transcriber:
         self._model_name = None
         self._lock = threading.Lock()
         self.loading = False
+        self._last_used = 0.0         # monotonic time the local model was last loaded/used
         self.last_notice = ""        # short pill note about the last transcription, if any
 
     # ------------------------------------------------------------ local
     def load_local(self, name: str) -> None:
         with self._lock:
+            self._last_used = time.monotonic()
             if self._model is not None and self._model_name == name:
                 return
             self.loading = True
@@ -51,6 +54,26 @@ class Transcriber:
                 list(self._model.transcribe(np.zeros(SAMPLE_RATE, np.float32), beam_size=1)[0])
             finally:
                 self.loading = False
+                self._last_used = time.monotonic()
+
+    def unload_if_idle(self, idle: float = IDLE_UNLOAD_SECONDS, now: float | None = None) -> bool:
+        """Drop the local model if it has not been used for `idle` seconds (frees its memory).
+        It is loaded again automatically the next time an offline fallback needs it."""
+        if not self._lock.acquire(blocking=False):
+            return False              # loading or in use right now
+        try:
+            if self._model is None:
+                return False
+            now = time.monotonic() if now is None else now
+            if now - self._last_used < idle:
+                return False
+            self._model = None
+            self._model_name = None
+        finally:
+            self._lock.release()
+        import gc
+        gc.collect()
+        return True
 
     def _local(self, audio: np.ndarray, s) -> str:
         self.load_local(s.local_model)
@@ -65,7 +88,9 @@ class Transcriber:
             initial_prompt=prompt or None,
             without_timestamps=True,
         )
-        return " ".join(seg.text.strip() for seg in segments).strip()
+        text = " ".join(seg.text.strip() for seg in segments).strip()
+        self._last_used = time.monotonic()
+        return text
 
     # ------------------------------------------------------------ groq
     def _groq(self, audio: np.ndarray, s) -> str:
