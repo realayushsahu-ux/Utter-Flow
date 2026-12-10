@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QComboBox, QFileDi
                                QProgressBar, QPushButton, QScrollArea, QStackedWidget, QVBoxLayout, QWidget,
                                QDialog, QDialogButtonBox)
 
+from .. import REPO_URL, __version__
 from ..config import (CATEGORIES, CATEGORY_LABELS, COMMAND_PRESETS, RECORD_LIMIT_CHOICES, app_key, export_vocab,
                       import_vocab, settings)
 from ..store import export_history, suggest_dictionary_words
@@ -1084,6 +1085,17 @@ class SettingsPage(QWidget):
         l.addWidget(label("Average time per step for your dictations since Utter started.", "Small", wrap=True))
         l.addWidget(self.speed)
         self.refresh_speed()
+        lay.addWidget(f)
+
+        # --- about
+        f, l = card()
+        l.addWidget(label("About", "H2"))
+        self.version_label = label(f"Utter {__version__}", "H3")
+        l.addWidget(self.version_label)
+        l.addWidget(label("Free voice dictation for Windows. MIT licence.", "Small", wrap=True))
+        src = label(f'<a href="{REPO_URL}">Source code and updates on GitHub</a>', "Small")
+        src.setOpenExternalLinks(True)
+        l.addWidget(src)
         lay.addWidget(f)
         lay.addStretch()
 

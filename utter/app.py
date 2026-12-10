@@ -10,7 +10,7 @@ from PySide6.QtCore import QObject, QTimer, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
-from . import STARTED, ai, audio, formatter, system
+from . import STARTED, __version__, ai, audio, formatter, system
 from .config import APP_DIR, record_limit_seconds, settings
 from .hotkey import HotkeyManager
 from .store import History
@@ -457,7 +457,7 @@ def main() -> int:
     if system.already_running():
         return 0
     install_crash_logging()
-    log("Utter started")
+    log(f"Utter {__version__} started")
     qapp = QApplication(sys.argv)
     qapp.aboutToQuit.connect(lambda: log("Utter closed normally"))
     qapp.setQuitOnLastWindowClosed(False)

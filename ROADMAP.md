@@ -50,7 +50,7 @@ The schedule keeps running after day 7: new requests go in **Your requests** at 
 - [x] 35. Measure startup time and log it
 
 ## Day 6: Packaging
-- [ ] 36. Version number + About section in Settings
+- [x] 36. Version number + About section in Settings
 - [ ] 37. CHANGELOG.md (backfilled from git history)
 - [ ] 38. GitHub Actions workflow running pyflakes + pytest on windows-latest
 - [ ] 39. Check GitHub releases for a newer version and show a small "Update available" note
