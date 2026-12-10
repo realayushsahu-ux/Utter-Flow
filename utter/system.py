@@ -131,6 +131,26 @@ def set_startup(enabled: bool) -> None:
 _mutex = None
 
 
+def windows_appdata() -> str:
+    """The user's real AppData\\Roaming folder as Windows knows it (ignores APPDATA overrides)."""
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                            r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders") as k:
+            value, _ = winreg.QueryValueEx(k, "AppData")
+        return os.path.expandvars(value)
+    except OSError:
+        return os.environ.get("APPDATA", "")
+
+
+def is_real_profile(appdata: str | None = None, real: str | None = None) -> bool:
+    """False when APPDATA points somewhere else (test runs, screenshots, temp profiles).
+    Such a copy has no Groq key or history, so it must never run as the user's dictation app."""
+    appdata = os.environ.get("APPDATA", "") if appdata is None else appdata
+    real = windows_appdata() if real is None else real
+    norm = lambda p: os.path.normcase(os.path.normpath(p)) if p else ""   # noqa: E731
+    return bool(appdata) and norm(appdata) == norm(real)
+
+
 def already_running() -> bool:
     global _mutex
     _mutex = kernel32.CreateMutexW(None, False, "Local\\UtterDictationSingleton")

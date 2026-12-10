@@ -431,13 +431,27 @@ class UtterApp:
             self.qapp.clipboard().setText(text)
             self.overlay.flash("Copied - press Ctrl+V to paste", "info", 3000)
         else:
-            if r.get("notice"):
-                self.overlay.flash(r["notice"], "info", 2500)
+            notice = r.get("notice") or self._slow_mode_notice(time.time())
+            if notice:
+                self.overlay.flash(notice, "info", 3000)
             else:
                 self.overlay.set_state("idle", "dictate")
         self.history.add(r["app"], r["mode"], r["raw"], text, r["seconds"])
         if self.window.isVisible() and self.window.stack.currentIndex() == 0:
             self.window.home.refresh()
+
+    SLOW_NOTICE_EVERY = 10 * 60
+
+    def _slow_mode_notice(self, now: float) -> str:
+        """Tell the user (at most every 10 min) when dictation runs on the slow offline model
+        only because no Groq key is set - otherwise it just feels mysteriously slow."""
+        s = settings.s
+        if s.engine != "groq" or s.groq_api_key:
+            return ""
+        if now - getattr(self, "_slow_notice_at", 0.0) < self.SLOW_NOTICE_EVERY:
+            return ""
+        self._slow_notice_at = now
+        return "Slow offline mode - add your Groq key in Settings"
 
     def _failed(self, msg: str) -> None:
         self.busy = False
@@ -454,6 +468,10 @@ def main() -> int:
         import os
         os.chdir(sys.argv[sys.argv.index("--cwd") + 1])
     system.set_app_id()
+    if not system.is_real_profile() and "--any-profile" not in sys.argv:
+        # A copy started from a test/temp profile has no Groq key and would quietly take the
+        # shortcut away from the real Utter (slow offline text, no history). Refuse to run.
+        return 0
     if system.already_running():
         return 0
     install_crash_logging()
