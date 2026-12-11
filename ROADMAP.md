@@ -59,7 +59,7 @@ The schedule keeps running after day 7: new requests go in **Your requests** at 
 - [x] 42. SECURITY.md: where the API key is stored and how to remove it
 
 ## Day 7: Polish & docs
-- [ ] 43. Refresh README screenshots (script in `tools/screenshots.py`, demo data only)
+- [x] 43. Refresh README screenshots (script in `tools/screenshots.py`, demo data only)
 - [ ] 44. "Reset to defaults" button in Settings (keeps history unless asked)
 - [ ] 45. Friendly microphone-blocked message linking to Windows microphone privacy settings
 - [ ] 46. Tooltips for every setting
