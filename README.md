@@ -87,6 +87,9 @@ Hold **Ctrl + Win**, talk, let go. Your words appear wherever your cursor is: Wh
 4. Speak Hindi? Set **Settings → Language → Hinglish**.
 
 Want a stand-alone `.exe`? Double-click **`Build Utter.exe.bat`**.
+It installs PyInstaller, builds into `dist\Utter\` (about 400 MB, takes a few minutes) and prints
+`Done: dist\Utter\Utter.exe`. Copy the whole `dist\Utter` folder, not just the `.exe`.
+Settings and history stay in `%APPDATA%\Utter`, so the `.exe` and the script version share them.
 For a proper installer, open **`installer.iss`** in [Inno Setup](https://jrsoftware.org/isinfo.php) after the build and press **Compile**.
 
 ## Shortcuts

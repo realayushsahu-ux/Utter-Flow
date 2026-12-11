@@ -55,7 +55,7 @@ The schedule keeps running after day 7: new requests go in **Your requests** at 
 - [x] 38. GitHub Actions workflow running pyflakes + pytest on windows-latest
 - [x] 39. Check GitHub releases for a newer version and show a small "Update available" note
 - [x] 40. Inno Setup script (`installer.iss`) for a proper Windows installer
-- [ ] 41. Fix/verify `Build Utter.exe.bat` (PyInstaller) and document it
+- [x] 41. Fix/verify `Build Utter.exe.bat` (PyInstaller) and document it
 - [ ] 42. SECURITY.md: where the API key is stored and how to remove it
 
 ## Day 7: Polish & docs
