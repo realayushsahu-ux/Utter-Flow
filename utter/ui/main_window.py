@@ -116,8 +116,15 @@ def card() -> tuple[QFrame, QVBoxLayout]:
     return f, lay
 
 
-def row(title: str, sub: str, widget: QWidget) -> QWidget:
+def row(title: str, sub: str, widget: QWidget, tip: str = "") -> QWidget:
+    """A settings line: title and hint on the left, the control on the right. Hovering the line or
+    the control shows `tip` (or the hint) as a tooltip, so every setting explains itself."""
     w = QWidget()
+    tip = tip or sub
+    if tip:
+        w.setToolTip(tip)
+        if not widget.toolTip():
+            widget.setToolTip(tip)
     h = QHBoxLayout(w)
     h.setContentsMargins(0, 4, 0, 4)
     v = QVBoxLayout()
@@ -848,7 +855,9 @@ class CommandPresetsBox(QWidget):
         h = QHBoxLayout()
         add = QPushButton("+  Add preset")
         add.clicked.connect(lambda: self._edit())
+        add.setToolTip("Add a short name and the instruction the AI should follow")
         reset = QPushButton("Reset to defaults")
+        reset.setToolTip("Bring back the built-in presets and remove your own")
         reset.setObjectName("Ghost")
         reset.clicked.connect(self._reset)
         h.addWidget(add)
@@ -896,9 +905,11 @@ class CommandPresetsBox(QWidget):
             h.addWidget(label(x if len(x) < 70 else x[:70] + "…", "Small"), 1)
             e = QPushButton("Edit")
             e.setObjectName("Ghost")
+            e.setToolTip(f"Change the \"{n}\" preset")
             e.clicked.connect(lambda _=False, n=n: self._edit(n))
             r = QPushButton("Delete")
             r.setObjectName("Ghost")
+            r.setToolTip(f"Remove the \"{n}\" preset")
             r.clicked.connect(lambda _=False, n=n: self._remove(n))
             h.addWidget(e)
             h.addWidget(r)
@@ -945,7 +956,9 @@ class SettingsPage(QWidget):
         self.engine.addItem("On this PC only - private, offline, slower", "local")
         self.engine.setCurrentIndex(0 if s.engine == "groq" else 1)
         self.engine.currentIndexChanged.connect(self._engine_changed)
-        l.addWidget(row("Engine", "", self.engine))
+        l.addWidget(row("Engine", "", self.engine,
+                        tip="Groq sends your audio to Groq's servers for fast, accurate text. "
+                            "On this PC keeps everything offline but is slower."))
         self.model = QComboBox()
         for k, v in LOCAL_MODELS:
             self.model.addItem(v, k)
@@ -963,7 +976,9 @@ class SettingsPage(QWidget):
         kb = QHBoxLayout(key_box)
         kb.setContentsMargins(0, 0, 0, 0)
         kb.addWidget(self.key)
+        self.key.setToolTip("Your Groq key is saved only on this PC.")
         self.key_test = QPushButton("Test key")
+        self.key_test.setToolTip("Check that the key works with Groq")
         self.key_test.clicked.connect(self._test_key)
         kb.addWidget(self.key_test)
         self.key_row = row("Groq API key", "Free at console.groq.com → API Keys. Also powers AI cleanup.", key_box)
@@ -1001,13 +1016,16 @@ class SettingsPage(QWidget):
         self.mic.setCurrentIndex(max(0, i))
         self.mic.setMaximumWidth(320)
         self.mic.currentIndexChanged.connect(lambda: self._set("mic_device", self.mic.currentData()))
-        l.addWidget(row("Input device", "", self.mic))
+        l.addWidget(row("Input device", "", self.mic,
+                        tip="The microphone Utter listens to. System default follows your Windows sound settings."))
         mt = QHBoxLayout()
         self.meter = QProgressBar()
         self.meter.setRange(0, 100)
         self.meter.setTextVisible(False)
         self.test_btn = QPushButton("Test mic")
         self.test_btn.setCheckable(True)
+        self.test_btn.setToolTip("Speak and watch the bar move to check your microphone")
+        self.meter.setToolTip("Microphone level while Test mic is on")
         self.test_btn.toggled.connect(self._test_mic)
         mt.addWidget(self.meter, 1)
         mt.addWidget(self.test_btn)
@@ -1026,7 +1044,8 @@ class SettingsPage(QWidget):
         self.provider.addItem("Ollama - runs on this PC", "ollama")
         self.provider.setCurrentIndex(0 if s.ai_provider == "groq" else 1)
         self.provider.currentIndexChanged.connect(lambda: self._set("ai_provider", self.provider.currentData()))
-        l.addWidget(row("AI provider", "", self.provider))
+        l.addWidget(row("AI provider", "", self.provider,
+                        tip="Which AI does Smart cleanup and Command Mode: Groq online, or Ollama on this PC."))
         self.ollama = QLineEdit(s.ollama_model)
         self.ollama.editingFinished.connect(lambda: self._set("ollama_model", self.ollama.text().strip()))
         l.addWidget(row("Ollama model", "Install Ollama, then run:  ollama pull qwen2.5:3b", self.ollama))
