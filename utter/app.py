@@ -437,6 +437,11 @@ class UtterApp:
         self.timings.add("record", r.get("seconds"))
         self.timings.add("stt", r.get("stt_time"))
         self.timings.add("ai", r.get("ai_time"))
+        if self.window.settings_page.take_dictation(text):   # Settings > Test dictation box
+            self._last_paste = None
+            self.overlay.set_state("idle", "dictate")
+            self.history.add(r["app"], r["mode"], r["raw"], text, r["seconds"])
+            return
         try:
             tp = time.time()
             system.paste_text(pasted, self.qapp.clipboard(), settings.s.restore_clipboard)

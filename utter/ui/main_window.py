@@ -1032,6 +1032,25 @@ class SettingsPage(QWidget):
         l.addLayout(mt)
         lay.addWidget(f)
 
+        # --- try it here
+        f, l = card()
+        l.addWidget(label("Test dictation", "H2"))
+        l.addWidget(label("Try Utter without switching apps. Your words land in this box only.", "Small", wrap=True))
+        self.try_box = QPlainTextEdit()
+        self.try_box.setFixedHeight(90)
+        self.try_box.setToolTip("Dictations made while this box has the cursor are typed here")
+        l.addWidget(self.try_box)
+        try_clear = QPushButton("Clear")
+        try_clear.setObjectName("Ghost")
+        try_clear.setToolTip("Empty the test box")
+        try_clear.clicked.connect(self.try_box.clear)
+        tr = QHBoxLayout()
+        tr.addStretch()
+        tr.addWidget(try_clear)
+        l.addLayout(tr)
+        self._refresh_try_hint()
+        lay.addWidget(f)
+
         # --- AI
         f, l = card()
         l.addWidget(label("AI editing", "H2"))
@@ -1181,6 +1200,21 @@ class SettingsPage(QWidget):
             self.changed.emit(k)
         return changed
 
+    def _refresh_try_hint(self) -> None:
+        self.try_box.setPlaceholderText(f"Click here, then hold {pretty_combo(settings.s.hotkey)} and speak…")
+
+    def take_dictation(self, text: str) -> bool:
+        """Type a finished dictation into the test box when it has the cursor. Returns True if it did."""
+        if not text or not self.try_box.hasFocus():
+            return False
+        cur = self.try_box.textCursor()
+        before = self.try_box.toPlainText()[:cur.selectionStart()]
+        if before and not before[-1].isspace() and not text[0].isspace():
+            text = " " + text
+        cur.insertText(text)
+        self.try_box.setTextCursor(cur)
+        return True
+
     def _sync_controls(self) -> None:
         """Show the current settings in every control without firing their change handlers."""
         s = settings.s
@@ -1200,6 +1234,7 @@ class SettingsPage(QWidget):
         self.hk_btn.setText(pretty_combo(s.hotkey))
         self.cmd_btn.setText(pretty_combo(s.command_hotkey))
         self.rp_btn.setText(pretty_combo(s.repaste_hotkey))
+        self._refresh_try_hint()
         self.presets.refresh()
 
     def _engine_changed(self, *_a, fire: bool = True) -> None:
@@ -1263,6 +1298,7 @@ class SettingsPage(QWidget):
             return
         btn.setText(pretty_combo(combo))
         self._set(key, combo)
+        self._refresh_try_hint()
 
     def _test_mic(self, on: bool) -> None:
         if on:
