@@ -128,6 +128,7 @@ Every shortcut can be changed in Settings.
 - Your Groq key, settings and dictation history are saved only in `%APPDATA%\Utter` on your PC.
 - Audio goes to Groq only when you use the Groq engine. Pick **On this PC only** to keep everything offline.
 - After pasting, Utter puts back whatever you had copied before.
+- How the key is stored and how to remove it: [SECURITY.md](SECURITY.md).
 
 ## Roadmap
 
