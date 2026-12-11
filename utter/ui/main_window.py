@@ -8,11 +8,11 @@ from PySide6.QtGui import QColor, QGuiApplication, QPainter
 from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QComboBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
                                QLabel, QLineEdit, QMainWindow, QMessageBox, QPlainTextEdit,
                                QProgressBar, QPushButton, QScrollArea, QStackedWidget, QVBoxLayout, QWidget,
-                               QDialog, QDialogButtonBox)
+                               QCheckBox, QDialog, QDialogButtonBox)
 
 from .. import REPO_URL, __version__
 from ..config import (CATEGORIES, CATEGORY_LABELS, COMMAND_PRESETS, RECORD_LIMIT_CHOICES, app_key, export_vocab,
-                      import_vocab, settings)
+                      import_vocab, reset_to_defaults, settings)
 from ..store import export_history, suggest_dictionary_words
 from ..timing import StageTimes
 from .logo import app_icon, logo_pixmap
@@ -1044,6 +1044,7 @@ class SettingsPage(QWidget):
         # --- general
         f, l = card()
         l.addWidget(label("General", "H2"))
+        self.toggles = {}
         for key, title, sub in (
                 ("remove_fillers", "Remove filler words", "Drops um, uh, hmm and repeated words."),
                 ("voice_commands", "Voice commands", "Say \"new line\", \"new paragraph\", \"bullet point\" or \"scratch that\"."),
@@ -1058,6 +1059,7 @@ class SettingsPage(QWidget):
                 ("launch_at_startup", "Launch at startup", "Start Utter when you sign in to Windows.")):
             t = Toggle(getattr(s, key))
             t.toggled.connect(lambda v, k=key: self._set(k, v))
+            self.toggles[key] = t
             l.addWidget(row(title, sub, t))
         self.pill_pos = QComboBox()
         self.pill_pos.addItem("Bottom centre", "bottom")
@@ -1077,6 +1079,11 @@ class SettingsPage(QWidget):
             lambda: self._set("max_record_minutes", self.rec_limit.currentData()))
         l.addWidget(row("Maximum recording length", "Recording stops and is typed out by itself after this long.",
                         self.rec_limit))
+        reset = QPushButton("Reset to defaults")
+        reset.setObjectName("Ghost")
+        reset.clicked.connect(self._ask_reset)
+        l.addWidget(row("Reset settings", "Puts every setting on this page back to how it started. Keeps your "
+                        "Groq key, dictionary, snippets, styles and history.", reset))
         lay.addWidget(f)
 
         # --- speed
@@ -1133,6 +1140,48 @@ class SettingsPage(QWidget):
         setattr(settings.s, key, value)
         settings.save()
         self.changed.emit(key)
+
+    def _ask_reset(self) -> None:
+        box = QMessageBox(QMessageBox.Question, "Reset to defaults",
+                          "Put all settings back to their defaults?\nYour Groq key, dictionary, snippets "
+                          "and styles are kept.", QMessageBox.Yes | QMessageBox.Cancel, self)
+        also = QCheckBox("Also delete my dictation history")
+        box.setCheckBox(also)
+        if box.exec() == QMessageBox.Yes:
+            self.reset_settings(clear_history=also.isChecked())
+
+    def reset_settings(self, clear_history: bool = False) -> list[str]:
+        """Reset preferences, update the controls and tell the app what changed. History is only
+        deleted when asked."""
+        changed = reset_to_defaults(settings.s)
+        settings.save()
+        if clear_history and getattr(self.app, "history", None) is not None:
+            self.app.history.clear()
+        self._sync_controls()
+        for k in changed:
+            self.changed.emit(k)
+        return changed
+
+    def _sync_controls(self) -> None:
+        """Show the current settings in every control without firing their change handlers."""
+        s = settings.s
+        combos = ((self.engine, s.engine), (self.model, s.local_model), (self.lang, s.language),
+                  (self.mic, s.mic_device), (self.provider, s.ai_provider), (self.pill_pos, s.pill_position),
+                  (self.rec_limit, s.max_record_minutes))
+        for combo, value in combos:
+            combo.blockSignals(True)
+            combo.setCurrentIndex(max(0, combo.findData(value)))
+            combo.blockSignals(False)
+        toggles = dict(self.toggles, roman_hindi=self.roman, hinglish_spellings=self.hinglish, ai_polish=self.polish)
+        for key, t in toggles.items():
+            t.blockSignals(True)
+            t.setChecked(getattr(s, key))
+            t.blockSignals(False)
+        self.ollama.setText(s.ollama_model)
+        self.hk_btn.setText(pretty_combo(s.hotkey))
+        self.cmd_btn.setText(pretty_combo(s.command_hotkey))
+        self.rp_btn.setText(pretty_combo(s.repaste_hotkey))
+        self.presets.refresh()
 
     def _engine_changed(self, *_a, fire: bool = True) -> None:
         self.model_row.setVisible(True)

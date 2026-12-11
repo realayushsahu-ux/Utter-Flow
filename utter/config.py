@@ -139,6 +139,26 @@ class SettingsStore:
             tmp.replace(SETTINGS_FILE)
 
 
+# Kept by "Reset to defaults": the API key, your words and per-app styles are yours, not preferences.
+RESET_KEEP = ("groq_api_key", "onboarded", "tips_dismissed", "dictionary", "replacements", "snippets",
+              "styles", "custom_apps")
+
+
+def reset_to_defaults(s: Settings) -> list[str]:
+    """Put every Settings-page preference back to its default, in place (RESET_KEEP is left alone).
+    Returns the names of the settings that actually changed."""
+    base = Settings()
+    changed = []
+    for k in asdict(base):
+        if k in RESET_KEEP:
+            continue
+        default = getattr(base, k)
+        if getattr(s, k) != default:
+            setattr(s, k, default)
+            changed.append(k)
+    return changed
+
+
 VOCAB_KEYS = ("dictionary", "replacements", "snippets")
 
 
