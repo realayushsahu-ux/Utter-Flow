@@ -6,6 +6,7 @@ Numbers like (#12) point to the item in [ROADMAP.md](ROADMAP.md).
 ## [1.0.0] - unreleased
 
 ### 2026-12-11
+- CONTRIBUTING.md with setup, test and code-style notes (#47).
 - `Build Utter.exe.bat` no longer drags in torch and other unused libraries, and says clearly when a build fails (#41).
 
 ### 2026-12-10

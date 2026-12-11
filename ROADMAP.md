@@ -63,7 +63,7 @@ The schedule keeps running after day 7: new requests go in **Your requests** at 
 - [x] 44. "Reset to defaults" button in Settings (keeps history unless asked)
 - [x] 45. Friendly microphone-blocked message linking to Windows microphone privacy settings
 - [x] 46. Tooltips for every setting
-- [ ] 47. CONTRIBUTING.md (setup, tests, code style)
+- [x] 47. CONTRIBUTING.md (setup, tests, code style)
 - [ ] 48. Settings: "Test dictation" box to try Utter without switching apps
 - [ ] 49. Final pass: run all tests, update README feature list and roadmap summary
 
