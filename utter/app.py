@@ -87,6 +87,23 @@ def friendly_error(e: Exception) -> str:
     return str(e)[:80]
 
 
+MIC_BLOCKED_MSG = "Mic blocked by Windows - allow it in Privacy settings"
+
+
+def mic_error_message(blocked=None, opener=None) -> str:
+    """Pill text when the mic can't open. If Windows privacy settings block it,
+    open the microphone privacy page so the user can switch it on."""
+    blocked = system.microphone_blocked() if blocked is None else blocked
+    if not blocked:
+        return "Microphone not available"
+    opener = opener or QDesktopServices.openUrl
+    try:
+        opener(QUrl(system.MIC_PRIVACY_URL))
+    except Exception:
+        pass
+    return MIC_BLOCKED_MSG
+
+
 def open_log_folder(folder=None, opener=None) -> bool:
     """Open the folder holding utter.log in Explorer (creating it if needed)."""
     folder = folder or LOG.parent
@@ -310,7 +327,7 @@ class UtterApp:
         except Exception as e:
             log("mic error: " + repr(e))
             self.hotkeys.state = "idle"
-            self.overlay.flash("Microphone not available", "error", 3000)
+            self.overlay.flash(mic_error_message(), "error", 4000)
             if settings.s.sounds:
                 audio.play("error")
             return

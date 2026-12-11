@@ -127,6 +127,31 @@ def set_startup(enabled: bool) -> None:
                 pass
 
 
+# ------------------------------------------------------------------ microphone privacy
+MIC_PRIVACY_URL = "ms-settings:privacy-microphone"
+_MIC_CONSENT = r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone"
+# (hive, subkey): whole-PC switch, "let apps use the mic", "let desktop apps use the mic"
+_MIC_KEYS = (
+    (winreg.HKEY_LOCAL_MACHINE, _MIC_CONSENT),
+    (winreg.HKEY_CURRENT_USER, _MIC_CONSENT),
+    (winreg.HKEY_CURRENT_USER, _MIC_CONSENT + r"\NonPackaged"),
+)
+
+
+def _consent_value(hive, subkey: str) -> str | None:
+    try:
+        with winreg.OpenKey(hive, subkey) as k:
+            value, _ = winreg.QueryValueEx(k, "Value")
+        return str(value)
+    except OSError:
+        return None
+
+
+def microphone_blocked(read=_consent_value) -> bool:
+    """True when Windows privacy settings stop desktop apps like Utter from using the mic."""
+    return any((read(hive, sub) or "").lower() == "deny" for hive, sub in _MIC_KEYS)
+
+
 # ------------------------------------------------------------------ single instance
 _mutex = None
 

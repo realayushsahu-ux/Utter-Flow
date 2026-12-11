@@ -3,14 +3,14 @@ from __future__ import annotations
 
 import datetime as dt
 
-from PySide6.QtCore import QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QGuiApplication, QPainter
+from PySide6.QtCore import QRectF, Qt, QTimer, QUrl, Signal
+from PySide6.QtGui import QColor, QDesktopServices, QGuiApplication, QPainter
 from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QComboBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
                                QLabel, QLineEdit, QMainWindow, QMessageBox, QPlainTextEdit,
                                QProgressBar, QPushButton, QScrollArea, QStackedWidget, QVBoxLayout, QWidget,
                                QCheckBox, QDialog, QDialogButtonBox)
 
-from .. import REPO_URL, __version__
+from .. import REPO_URL, __version__, system
 from ..config import (CATEGORIES, CATEGORY_LABELS, COMMAND_PRESETS, RECORD_LIMIT_CHOICES, app_key, export_vocab,
                       import_vocab, reset_to_defaults, settings)
 from ..store import export_history, suggest_dictionary_words
@@ -1254,7 +1254,17 @@ class SettingsPage(QWidget):
                 self.test_btn.setText("Stop")
             except Exception as e:
                 self.test_btn.setChecked(False)
-                QMessageBox.warning(self, "Microphone", f"Couldn't open the microphone:\n{e}")
+                if system.microphone_blocked():
+                    ask = QMessageBox.warning(
+                        self, "Microphone",
+                        "Windows is blocking the microphone for desktop apps.\n\n"
+                        "Open Privacy settings and turn on microphone access, "
+                        "including \"Let desktop apps access your microphone\".",
+                        QMessageBox.Open | QMessageBox.Cancel)
+                    if ask == QMessageBox.Open:
+                        QDesktopServices.openUrl(QUrl(system.MIC_PRIVACY_URL))
+                else:
+                    QMessageBox.warning(self, "Microphone", f"Couldn't open the microphone:\n{e}")
         else:
             self._mic_timer.stop()
             self.app.recorder.stop(discard=True)
