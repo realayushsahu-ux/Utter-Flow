@@ -230,3 +230,9 @@ def test_hinglish_spellings_leave_other_words_alone():
 def test_user_replacement_wins_over_hinglish_map():
     s = settings(hinglish_spellings=True, replacements={"nahi": "nahin ji"})
     assert f.format_text("bilkul nahin", s) == "Bilkul nahin ji"
+
+
+def test_tidy_keeps_ie_and_eg_lowercase():
+    assert f.tidy("use a short name, i.e. something easy") == "Use a short name, i.e. something easy"
+    assert f.tidy("bring snacks, e.g. chips and fruit") == "Bring snacks, e.g. chips and fruit"
+    assert f.tidy("i think so. then i left") == "I think so. Then I left"

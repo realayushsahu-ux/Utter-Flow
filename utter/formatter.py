@@ -136,8 +136,10 @@ def tidy(text: str) -> str:
     text = re.sub(r"([,;])(?=[^\s\d])", r"\1 ", text)
     text = re.sub(r",\s*([.!?])", r"\1", text)
     text = re.sub(r"^[,.\s]+", "", text)
-    text = re.sub(r"([.!?])\s+([a-z])", lambda m: m.group(1) + " " + m.group(2).upper(), text)
-    text = re.sub(r"\bi\b", "I", text)
+    # "i.e." and "e.g." are not sentence ends, so the next word keeps its case
+    text = re.sub(r"(?<!\b[iI]\.[eE])(?<!\b[eE]\.[gG])([.!?])\s+([a-z])",
+                  lambda m: m.group(1) + " " + m.group(2).upper(), text)
+    text = re.sub(r"\bi\b(?!\.e\.)", "I", text)
     text = re.sub(r"\bi'(m|ll|ve|d)\b", lambda m: "I'" + m.group(1), text)
     text = text.strip()
     if text and text[0].islower():
