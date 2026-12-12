@@ -97,6 +97,14 @@ def test_longest_replacement_wins():
     assert f.apply_replacements("see you at demo day", reps) == "see you at Launch Day"
 
 
+def test_backslashes_in_replacement_and_dictionary_stay_literal():
+    # used to crash with "bad escape" (re.sub read the user's text as a template)
+    reps = {"demo folder": "D:\\projects\\demo", "group one": "\\1"}
+    assert f.apply_replacements("open demo folder", reps) == "open D:\\projects\\demo"
+    assert f.apply_replacements("group one", reps) == "\\1"
+    assert f.apply_dictionary_case("use c\\d here", ["C\\D"]) == "use C\\D here"
+
+
 # --- snippets ------------------------------------------------------------
 
 def test_whole_text_snippet():

@@ -70,3 +70,4 @@ New requests go in **Your requests** at the bottom and are picked up in order.
 ## Your requests
 New changes you ask for are added here (numbered after the last item) and done in order.
 When nothing is left, each run finds one small real improvement (a bug, a missing test, an out-of-date doc), adds it here and does it.
+- [x] 50. Fix crash when a replacement or dictionary word contains a backslash (e.g. a folder path)

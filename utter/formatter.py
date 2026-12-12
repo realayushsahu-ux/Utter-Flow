@@ -82,7 +82,9 @@ def apply_newlines(text: str) -> str:
 def apply_replacements(text: str, replacements: dict) -> str:
     for wrong, right in sorted(replacements.items(), key=lambda kv: -len(kv[0])):
         if wrong.strip():
-            text = re.sub(r"(?<!\w)" + re.escape(wrong.strip()) + r"(?!\w)", right, text, flags=re.IGNORECASE)
+            # a function, not a string, so backslashes in the user's text (C:\notes) stay literal
+            text = re.sub(r"(?<!\w)" + re.escape(wrong.strip()) + r"(?!\w)",
+                          lambda _m, r=right: r, text, flags=re.IGNORECASE)
     return text
 
 
@@ -91,7 +93,7 @@ def apply_dictionary_case(text: str, words: list) -> str:
     for w in words:
         w = w.strip()
         if w:
-            text = re.sub(r"(?<!\w)" + re.escape(w) + r"(?!\w)", w, text, flags=re.IGNORECASE)
+            text = re.sub(r"(?<!\w)" + re.escape(w) + r"(?!\w)", lambda _m, w=w: w, text, flags=re.IGNORECASE)
     return text
 
 
