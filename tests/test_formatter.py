@@ -151,6 +151,16 @@ def test_very_casual_lowercase_no_stops():
     assert "." not in out and "!" not in out
 
 
+def test_very_casual_lowercases_each_new_line():
+    assert f.apply_style("Hello there.\nSee you soon.", "very_casual") == "hello there\nsee you soon"
+    assert f.apply_style("Ok.\n\nNext part.", "very_casual") == "ok\n\nnext part"
+
+
+def test_very_casual_only_exclamation_does_not_crash():
+    assert f.apply_style("!", "very_casual") == ""
+    assert f.apply_style("Wow!!", "very_casual") == "wow"
+
+
 def test_very_casual_keeps_decimals():
     assert "3.5" in f.apply_style("Version 3.5 is out.", "very_casual")
 

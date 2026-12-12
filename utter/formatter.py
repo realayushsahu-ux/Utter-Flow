@@ -155,9 +155,9 @@ def apply_style(text: str, style: str) -> str:
     elif style == "very_casual":
         text = re.sub(r"(?<![.\d])\.(?=\s|$)", "", text)   # no full stops
         text = text.replace("!", "")
-        text = "".join(ch.lower() if i == 0 or text[i - 2:i] in (". ", "? ", "\n") else ch
+        # lowercase the start of the text, of each sentence and of each new line
+        text = "".join(ch.lower() if i == 0 or text[i - 2:i] in (". ", "? ") or text[i - 1] == "\n" else ch
                        for i, ch in enumerate(text))
-        text = text[0].lower() + text[1:]
     return text.strip()
 
 
