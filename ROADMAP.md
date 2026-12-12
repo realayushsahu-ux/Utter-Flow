@@ -1,7 +1,7 @@
 # Utter roadmap
 
-Each item is one small, real, tested change = one commit + push, 7 a day (10, 12, 2, 3, 5, 7 and 9 o'clock).
-The schedule keeps running after day 7: new requests go in **Your requests** at the bottom and are picked up in order.
+Each item is one small, real, tested change. Days 1 to 7 (items 1 to 49) are done: reliability, dictation quality, everyday UX, features, speed, packaging and docs.
+New requests go in **Your requests** at the bottom and are picked up in order.
 `[ ]` to do · `[x]` done · `[~]` skipped (reason written next to it)
 
 ## Day 1: Reliability
@@ -65,7 +65,7 @@ The schedule keeps running after day 7: new requests go in **Your requests** at 
 - [x] 46. Tooltips for every setting
 - [x] 47. CONTRIBUTING.md (setup, tests, code style)
 - [x] 48. Settings: "Test dictation" box to try Utter without switching apps
-- [ ] 49. Final pass: run all tests, update README feature list and roadmap summary
+- [x] 49. Final pass: run all tests, update README feature list and roadmap summary
 
 ## Your requests
 New changes you ask for are added here (numbered after the last item) and done in order.

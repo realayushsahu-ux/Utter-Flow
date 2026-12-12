@@ -45,9 +45,13 @@ Hold **Ctrl + Win**, talk, let go. Your words appear wherever your cursor is: Wh
 | 🎨 **Style per app** | Formal for email, casual for WhatsApp, chosen automatically from the app you're in |
 | 📖 **Dictionary** | Names and jargon spelt right every time, plus "when I say X, write Y" replacements |
 | ⚡ **Snippets** | Say "my email" → your full address. Great for links, addresses and sign-offs |
-| 🗣️ **Voice commands** | "new line", "new paragraph", "bullet point", "scratch that" |
+| 🗣️ **Voice commands** | "new line", "new paragraph", "bullet point", "scratch that", plus optional spoken punctuation ("comma", "full stop") |
 | 🙌 **Hands-free** | Tap **Space** while holding the shortcut and keep talking without holding keys |
 | 📊 **History & stats** | Searchable history, words dictated, speaking speed, streak, time saved |
+| 🔁 **Paste again** | **Alt + Shift + Z** types your last dictation again |
+| 📤 **Export & backup** | History to CSV or Markdown; dictionary, replacements and snippets to JSON |
+| 🌙 **Dark mode** | The main window follows Windows' light or dark app theme |
+| 🧪 **Try it in Settings** | A test box to check your mic and settings without switching apps |
 | 🔒 **Private** | Your key and history stay on your PC. Nothing is stored in the cloud |
 
 ## Screenshots
@@ -99,6 +103,7 @@ For a proper installer, open **`installer.iss`** in [Inno Setup](https://jrsoftw
 | Hold **Ctrl + Win**, speak, release | Text is typed where your cursor is |
 | Hold **Ctrl + Win**, tap **Space** | Hands-free. Press **Ctrl + Win** again to finish |
 | **Esc** while recording | Cancel |
+| **Alt + Shift + Z** | Paste the last dictation again |
 | Select text, hold **Ctrl + Win + Alt**, speak | Command Mode edits the selected text |
 | **Ctrl + Win + Alt** with nothing selected | Writes what you ask for ("write a polite leave email") |
 

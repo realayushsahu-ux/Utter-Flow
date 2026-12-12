@@ -5,11 +5,21 @@ Numbers like (#12) point to the item in [ROADMAP.md](ROADMAP.md).
 
 ## [1.0.0] - unreleased
 
+### 2026-12-12
+- README feature list and shortcuts brought up to date (#49).
+
 ### 2026-12-11
+- Settings: a "Test dictation" box to try Utter without switching apps (#48).
 - CONTRIBUTING.md with setup, test and code-style notes (#47).
+- Tooltips for every setting (#46).
+- Friendly message with a link to Windows microphone privacy settings when the mic is blocked (#45).
+- "Reset to defaults" button in Settings; history is kept unless you ask (#44).
+- Fresh README screenshots made from demo data (#43).
+- SECURITY.md: where the API key is stored and how to remove it (#42).
 - `Build Utter.exe.bat` no longer drags in torch and other unused libraries, and says clearly when a build fails (#41).
 
 ### 2026-12-10
+- GitHub Actions runs pyflakes and pytest on Windows (#38).
 - Inno Setup script (`installer.iss`) for a per-user Windows installer (#40).
 - Settings shows an "Update available" note when GitHub has a newer release (#39).
 - Version number and an About card in Settings (#36).
