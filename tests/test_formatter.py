@@ -161,6 +161,18 @@ def test_very_casual_only_exclamation_does_not_crash():
     assert f.apply_style("Wow!!", "very_casual") == "wow"
 
 
+def test_very_casual_lowercases_every_sentence():
+    assert f.apply_style("Sounds good. See you soon.", "very_casual") == "sounds good see you soon"
+    assert f.apply_style("Done! Call me later.", "very_casual") == "done call me later"
+    assert f.apply_style("Really? Yes.", "very_casual") == "really? yes"
+
+
+def test_very_casual_keeps_ie_and_eg():
+    assert f.apply_style("Bring snacks, e.g. chips. Then go.", "very_casual") == \
+        "bring snacks, e.g. chips then go"
+    assert f.apply_style("Pick one, i.e. the red one.", "very_casual") == "pick one, i.e. the red one"
+
+
 def test_very_casual_keeps_decimals():
     assert "3.5" in f.apply_style("Version 3.5 is out.", "very_casual")
 

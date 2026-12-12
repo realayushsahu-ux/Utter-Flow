@@ -155,11 +155,13 @@ def apply_style(text: str, style: str) -> str:
         if text.endswith(".") and not text.endswith("..") and text.count(".") == 1:
             text = text[:-1]
     elif style == "very_casual":
-        text = re.sub(r"(?<![.\d])\.(?=\s|$)", "", text)   # no full stops
-        text = text.replace("!", "")
         # lowercase the start of the text, of each sentence and of each new line
-        text = "".join(ch.lower() if i == 0 or text[i - 2:i] in (". ", "? ") or text[i - 1] == "\n" else ch
-                       for i, ch in enumerate(text))
+        # (before the stops go, so "Done. See you" -> "done see you", not "done See you")
+        text = re.sub(r"(^|(?<!\b[iI]\.[eE])(?<!\b[eE]\.[gG])[.!?]\s+|\n)(\w)",
+                      lambda m: m.group(1) + m.group(2).lower(), text)
+        # no full stops, but keep decimals and the dots of "i.e." / "e.g."
+        text = re.sub(r"(?<![.\d])(?<!\b[iI]\.[eE])(?<!\b[eE]\.[gG])\.(?=\s|$)", "", text)
+        text = text.replace("!", "")
     return text.strip()
 
 
