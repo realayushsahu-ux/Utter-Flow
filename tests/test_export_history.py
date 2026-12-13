@@ -20,6 +20,16 @@ def test_csv_has_header_and_all_fields():
     assert len(rows) == 3
 
 
+def test_csv_keeps_list_and_formula_like_text_as_text():
+    rows = [(1.7e9, "Notepad", "dictate", "- Buy milk\n- Call Ravi", "=SUM(A1)", 4, 1.0)]
+    out = list(csv.reader(io.StringIO(history_to_csv(rows))))
+    assert out[1][4] == "'- Buy milk\n- Call Ravi"
+    assert out[1][5] == "'=SUM(A1)"
+    assert out[1][6] == "4"  # numbers stay numbers
+    md = history_to_markdown(rows)
+    assert "- Buy milk" in md and "'-" not in md
+
+
 def test_markdown_groups_by_day():
     md = history_to_markdown(ROWS)
     assert md.startswith("# Utter history")

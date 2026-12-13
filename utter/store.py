@@ -148,13 +148,20 @@ def _export_fields(row: tuple) -> list:
             words or 0, round(seconds or 0, 1)]
 
 
+def _csv_safe(value):
+    """Excel reads a cell starting with = + - @ as a formula ("- Buy milk" shows #NAME?); a leading ' keeps it text."""
+    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + value
+    return value
+
+
 def history_to_csv(rows: list[tuple]) -> str:
     """History rows (from History.export_rows) as CSV text with a header line."""
     out = io.StringIO()
     w = csv.writer(out, lineterminator="\n")
     w.writerow(EXPORT_COLUMNS)
     for row in rows:
-        w.writerow(_export_fields(row))
+        w.writerow([_csv_safe(v) for v in _export_fields(row)])
     return out.getvalue()
 
 

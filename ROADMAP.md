@@ -78,3 +78,4 @@ When nothing is left, each run finds one small real improvement (a bug, a missin
 - [x] 55. History search: treat "%" and "_" literally (searching "50%" no longer matches "500")
 - [x] 56. Settings: a damaged settings.json value of the wrong type (e.g. "styles": null) falls back to the default instead of crashing
 - [x] 57. Dictionary import: skip words that differ only in case ("openai" when "OpenAI" is already there), so two spellings don't fight
+- [x] 58. History CSV export: keep text starting with "-", "=", "+" or "@" (e.g. bullet lists) as text, so Excel doesn't show #NAME?
