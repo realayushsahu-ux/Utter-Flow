@@ -58,3 +58,10 @@ def test_dictionary_page_has_import_export_buttons():
     page = DictionaryPage(SimpleNamespace())
     texts = {b.text() for b in page.findChildren(QPushButton)}
     assert {"Import", "Export"} <= texts
+
+
+def test_import_skips_dictionary_words_that_differ_only_in_case():
+    s = demo()
+    counts = import_vocab(s, json.dumps({"dictionary": ["kubernetes", "OpenAI", "openai", "NAMASTE"]}))
+    assert counts["dictionary"] == 1
+    assert s.dictionary == ["Kubernetes", "Namaste", "OpenAI"]

@@ -194,10 +194,13 @@ def import_vocab(s: Settings, text: str) -> dict:
     if not isinstance(words, list) or not isinstance(reps, dict) or not isinstance(snips, dict):
         raise ValueError("This file isn't in Utter's format.")
     counts = {k: 0 for k in VOCAB_KEYS}
+    # case-insensitive: "openai" next to "OpenAI" would fight over the spelling, so the existing one stays
+    have = {str(w).strip().casefold() for w in s.dictionary}
     for w in words:
         w = str(w).strip()
-        if w and w not in s.dictionary:
+        if w and w.casefold() not in have:
             s.dictionary.append(w)
+            have.add(w.casefold())
             counts["dictionary"] += 1
     for key, target in (("replacements", s.replacements), ("snippets", s.snippets)):
         for a, b in (reps if key == "replacements" else snips).items():
