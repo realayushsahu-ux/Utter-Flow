@@ -75,3 +75,4 @@ When nothing is left, each run finds one small real improvement (a bug, a missin
 - [x] 52. Keep "i.e." and "e.g." lowercase instead of turning them into "I.e." and capitalising the next word
 - [x] 53. "Very casual" style: lowercase every sentence after a full stop or "!", and keep the dots of "i.e." / "e.g."
 - [x] 54. Don't capitalise the word after a pause "..." (Whisper writes it mid-sentence)
+- [x] 55. History search: treat "%" and "_" literally (searching "50%" no longer matches "500")

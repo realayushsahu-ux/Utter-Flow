@@ -32,10 +32,12 @@ class History:
         """Newest first: (id, ts, app, final, raw). The search matches the cleaned or the raw text."""
         with self._lock:
             if query:
+                # escape LIKE wildcards so "50%" or "my_file" are searched literally
+                pat = "%" + re.sub(r"([!%_])", r"!\1", query) + "%"
                 return self.db.execute(
-                    "SELECT id, ts, app, final, raw FROM dictations WHERE final LIKE ? OR raw LIKE ? "
-                    "ORDER BY ts DESC LIMIT ?",
-                    (f"%{query}%", f"%{query}%", limit)).fetchall()
+                    "SELECT id, ts, app, final, raw FROM dictations "
+                    "WHERE final LIKE ? ESCAPE '!' OR raw LIKE ? ESCAPE '!' ORDER BY ts DESC LIMIT ?",
+                    (pat, pat, limit)).fetchall()
             return self.db.execute(
                 "SELECT id, ts, app, final, raw FROM dictations ORDER BY ts DESC LIMIT ?", (limit,)).fetchall()
 

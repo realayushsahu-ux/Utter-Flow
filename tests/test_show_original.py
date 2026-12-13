@@ -36,6 +36,20 @@ def test_recent_returns_raw_and_search_matches_it():
     h.clear()
 
 
+def test_search_treats_percent_and_underscore_literally():
+    h = History()
+    h.clear()
+    h.add("Notepad", "dictate", "", "Sales are up 50% this week.", 2.0)
+    h.add("Notepad", "dictate", "", "Sales are up 500 this week.", 2.0)
+    h.add("Notepad", "dictate", "", "Open demo_notes.txt please.", 2.0)
+    h.add("Notepad", "dictate", "", "Open demo notes please!", 2.0)
+    assert [r[3] for r in h.recent(10, "50%")] == ["Sales are up 50% this week."]
+    assert [r[3] for r in h.recent(10, "demo_notes")] == ["Open demo_notes.txt please."]
+    assert [r[3] for r in h.recent(10, "please!")] == ["Open demo notes please!"]
+    assert len(h.recent(10, "_")) == 1
+    h.clear()
+
+
 def test_item_toggle_shows_and_hides_original():
     QApplication.instance() or QApplication([])
     card = _bare_page()._item(1, 1.7e9, "Notepad", "Let's ship it on Friday.", "uh lets ship it on friday")
