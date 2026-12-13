@@ -248,3 +248,10 @@ def test_tidy_keeps_ie_and_eg_lowercase():
     assert f.tidy("use a short name, i.e. something easy") == "Use a short name, i.e. something easy"
     assert f.tidy("bring snacks, e.g. chips and fruit") == "Bring snacks, e.g. chips and fruit"
     assert f.tidy("i think so. then i left") == "I think so. Then I left"
+
+
+def test_tidy_does_not_capitalise_after_a_pause():
+    # Whisper writes "..." for a pause mid-sentence; the next word is not a new sentence
+    assert f.tidy("so... i was thinking we could go") == "So... I was thinking we could go"
+    assert f.tidy("well... maybe tomorrow. sounds good") == "Well... maybe tomorrow. Sounds good"
+    assert f.tidy("I don't know... Maybe later") == "I don't know... Maybe later"
