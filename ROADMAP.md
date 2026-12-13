@@ -76,3 +76,4 @@ When nothing is left, each run finds one small real improvement (a bug, a missin
 - [x] 53. "Very casual" style: lowercase every sentence after a full stop or "!", and keep the dots of "i.e." / "e.g."
 - [x] 54. Don't capitalise the word after a pause "..." (Whisper writes it mid-sentence)
 - [x] 55. History search: treat "%" and "_" literally (searching "50%" no longer matches "500")
+- [x] 56. Settings: a damaged settings.json value of the wrong type (e.g. "styles": null) falls back to the default instead of crashing

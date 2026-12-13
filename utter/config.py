@@ -114,6 +114,16 @@ class Settings:
     tips_dismissed: bool = False            # Home "How to use" cards closed by the user
 
 
+def _same_kind(default, value) -> bool:
+    """True if a loaded value has the default's type, so a damaged settings.json
+    (e.g. "styles": null) falls back to the default instead of crashing later."""
+    if isinstance(default, bool) or isinstance(value, bool):
+        return isinstance(default, bool) and isinstance(value, bool)
+    if isinstance(default, (int, float)):
+        return isinstance(value, (int, float))
+    return isinstance(value, type(default))
+
+
 class SettingsStore:
     def __init__(self) -> None:
         self._lock = threading.Lock()
@@ -125,7 +135,7 @@ class SettingsStore:
                 data = json.loads(SETTINGS_FILE.read_text("utf-8"))
                 base = Settings()
                 for k, v in data.items():
-                    if hasattr(base, k):
+                    if hasattr(base, k) and _same_kind(getattr(base, k), v):
                         setattr(base, k, v)
                 return base
             except Exception:

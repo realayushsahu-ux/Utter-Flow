@@ -1,0 +1,41 @@
+"""A damaged or hand-edited settings.json must not crash Utter: wrong-type values fall back to defaults."""
+import json
+
+from utter import config
+
+
+def _load(tmp_path, monkeypatch, data):
+    f = tmp_path / "settings.json"
+    f.write_text(json.dumps(data), "utf-8")
+    monkeypatch.setattr(config, "SETTINGS_FILE", f)
+    return config.SettingsStore().s
+
+
+def test_wrong_types_fall_back_to_defaults(tmp_path, monkeypatch):
+    s = _load(tmp_path, monkeypatch, {
+        "styles": None, "dictionary": "Kubernetes", "sounds": "yes",
+        "max_record_minutes": True, "hotkey": 5, "replacements": ["a", "b"]})
+    base = config.Settings()
+    assert s.styles == base.styles
+    assert s.dictionary == []
+    assert s.sounds is True
+    assert s.max_record_minutes == base.max_record_minutes
+    assert s.hotkey == base.hotkey
+    assert s.replacements == {}
+
+
+def test_valid_values_are_kept(tmp_path, monkeypatch):
+    s = _load(tmp_path, monkeypatch, {
+        "styles": {"work": "casual"}, "dictionary": ["Kubernetes"], "sounds": False,
+        "max_record_minutes": 10.0, "hotkey": "ctrl+alt", "unknown_key": 1})
+    assert s.styles == {"work": "casual"}
+    assert s.dictionary == ["Kubernetes"]
+    assert s.sounds is False
+    assert s.max_record_minutes == 10.0
+    assert s.hotkey == "ctrl+alt"
+    assert not hasattr(s, "unknown_key")
+
+
+def test_not_a_dict_gives_defaults(tmp_path, monkeypatch):
+    s = _load(tmp_path, monkeypatch, ["not", "settings"])
+    assert s == config.Settings()
