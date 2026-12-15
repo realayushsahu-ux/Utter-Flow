@@ -58,7 +58,8 @@ def _drop_filler(m: re.Match) -> str:
 
 def remove_fillers(text: str) -> str:
     out = _FILLER_RE.sub(_drop_filler, text)
-    out = re.sub(r"\b(\w+)( \1\b)+", r"\1", out, flags=re.IGNORECASE)  # "the the" -> "the"
+    # "the the" -> "the", but repeated numbers are real ("PIN 1 1 2 2", "9 9 9")
+    out = re.sub(r"\b(\w*[^\W\d]\w*)( \1\b)+", r"\1", out, flags=re.IGNORECASE)
     return out
 
 

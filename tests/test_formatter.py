@@ -29,6 +29,11 @@ def test_repeated_word_collapsed():
     assert f.format_text("the the cat sat", settings()) == "The cat sat"
 
 
+def test_repeated_numbers_are_kept():
+    assert f.format_text("the code is 1 1 2 2", settings()) == "The code is 1 1 2 2"
+    assert f.remove_fillers("call 9 9 9 now now") == "call 9 9 9 now"
+
+
 def test_fillers_kept_when_disabled():
     out = f.format_text("um hello", settings(remove_fillers=False))
     assert out.lower().startswith("um")
