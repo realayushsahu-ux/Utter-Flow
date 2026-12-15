@@ -46,8 +46,18 @@ def apply_hinglish_spellings(text: str) -> str:
     return _HINGLISH_RE.sub(fix, text)
 
 
+def _drop_filler(m: re.Match) -> str:
+    # "him, um. Then" -> "him. Then": a full stop after the filler still ends the sentence,
+    # unless the sentence already ended before it ("Hello. Um. I think")
+    if m.group().endswith("."):
+        before = m.string[: m.start()].rstrip()
+        if before and before[-1] not in ".!?":
+            return ". "
+    return " "
+
+
 def remove_fillers(text: str) -> str:
-    out = _FILLER_RE.sub(" ", text)
+    out = _FILLER_RE.sub(_drop_filler, text)
     out = re.sub(r"\b(\w+)( \1\b)+", r"\1", out, flags=re.IGNORECASE)  # "the the" -> "the"
     return out
 

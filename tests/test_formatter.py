@@ -34,6 +34,15 @@ def test_fillers_kept_when_disabled():
     assert out.lower().startswith("um")
 
 
+def test_filler_before_full_stop_keeps_the_stop():
+    assert f.format_text("I will call him, um. Then we leave.", settings()) == \
+        "I will call him. Then we leave."
+    assert f.format_text("So we agreed uh.", settings()) == "So we agreed."
+    # the sentence already ended before the filler: no extra stop
+    assert f.format_text("Hello. Um. I think so.", settings()) == "Hello. I think so."
+    assert f.format_text("Um. Hi there.", settings()) == "Hi there."
+
+
 def test_filler_regex_does_not_eat_real_words():
     assert f.remove_fillers("umbrella and hmmm").startswith("umbrella")
 

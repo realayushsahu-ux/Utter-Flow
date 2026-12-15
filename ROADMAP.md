@@ -80,3 +80,4 @@ When nothing is left, each run finds one small real improvement (a bug, a missin
 - [x] 57. Dictionary import: skip words that differ only in case ("openai" when "OpenAI" is already there), so two spellings don't fight
 - [x] 58. History CSV export: keep text starting with "-", "=", "+" or "@" (e.g. bullet lists) as text, so Excel doesn't show #NAME?
 - [x] 59. Keep the word after "a.m." / "p.m." lowercase ("5 p.m. tomorrow"), and keep their dots in "very casual" style
+- [x] 60. Keep the full stop when a filler ("um.", "uh.") ends a sentence, so two sentences don't run together
