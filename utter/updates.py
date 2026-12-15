@@ -38,7 +38,7 @@ def latest_release(get=None, current: str = __version__) -> tuple[str, str] | No
         if not is_newer(tag, current):
             return None
         url = str(data.get("html_url") or f"{REPO_URL}/releases/latest")
-        if not url.startswith(REPO_URL):
+        if not url.startswith(REPO_URL + "/"):   # not a lookalike repo such as ".../Utter-Flow-copy"
             url = f"{REPO_URL}/releases/latest"
         return tag, url
     except Exception:

@@ -59,6 +59,9 @@ def test_errors_and_foreign_links_are_safe():
     assert updates.latest_release(boom, "1.0.0") is None
     got = updates.latest_release(fake_get({"tag_name": "v9.0.0", "html_url": "https://example.com/x"}), "1.0.0")
     assert got == ("v9.0.0", utter.REPO_URL + "/releases/latest")
+    lookalike = utter.REPO_URL + "-copy/releases/tag/v9.0.0"   # another repo whose name only starts the same
+    got = updates.latest_release(fake_get({"tag_name": "v9.0.0", "html_url": lookalike}), "1.0.0")
+    assert got == ("v9.0.0", utter.REPO_URL + "/releases/latest")
 
 
 def test_settings_page_shows_update_note():

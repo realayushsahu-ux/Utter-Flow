@@ -84,3 +84,4 @@ When nothing is left, each run finds one small real improvement (a bug, a missin
 - [x] 61. Keep repeated numbers ("PIN 1 1 2 2", "9 9 9") when collapsing stuttered words like "the the"
 - [x] 62. Short tidy dictation with repeated numbers ("My PIN is 1 1 2 2.") skips the AI cleanup, so the AI can't collapse the digits
 - [x] 63. Casual styles: drop the full stop after a number ("see you at 5") and the final stop of a message with a decimal ("3.5 lakh")
+- [x] 64. Update check: only link to this repo's own release pages, not a lookalike repo whose name merely starts the same
