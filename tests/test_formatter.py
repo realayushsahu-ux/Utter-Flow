@@ -279,3 +279,16 @@ def test_tidy_does_not_capitalise_after_a_pause():
     assert f.tidy("so... i was thinking we could go") == "So... I was thinking we could go"
     assert f.tidy("well... maybe tomorrow. sounds good") == "Well... maybe tomorrow. Sounds good"
     assert f.tidy("I don't know... Maybe later") == "I don't know... Maybe later"
+
+
+def test_very_casual_drops_stop_after_a_number():
+    assert f.apply_style("See you at 5.", "very_casual") == "see you at 5"
+    assert f.apply_style("Room 101. See you.", "very_casual") == "room 101 see you"
+    assert f.apply_style("Hello. Wait...", "very_casual") == "hello wait..."
+
+
+def test_casual_drops_final_period_despite_decimals():
+    assert f.apply_style("The total is 3.5 lakh.", "casual") == "The total is 3.5 lakh"
+    # an abbreviation at the end or an earlier sentence keeps the stops
+    assert f.apply_style("Done. See you at 5 p.m.", "casual") == "Done. See you at 5 p.m."
+    assert f.apply_style("Hello. Wait...", "casual") == "Hello. Wait..."

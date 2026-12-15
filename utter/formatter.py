@@ -142,6 +142,8 @@ def expand_inline_snippets(text: str, snippets: dict) -> str:
 
 # a dot right after "i.e", "e.g", "a.m" or "p.m" ends the abbreviation, not the sentence
 _NOT_ABBR = r"(?<!\b[iI]\.[eE])(?<!\b[eE]\.[gG])(?<!\b[aApP]\.[mM])"
+# a full stop that ends a sentence: not part of "...", a decimal ("3.5") or "i.e." / "p.m."
+_FULL_STOP_RE = re.compile(r"(?<!\.)" + _NOT_ABBR + r"\.(?=\s|$)")
 
 
 def tidy(text: str) -> str:
@@ -167,15 +169,17 @@ def apply_style(text: str, style: str) -> str:
         return text
     if style == "casual":
         # keep caps, drop the final period of short messages
-        if text.endswith(".") and not text.endswith("..") and text.count(".") == 1:
+        # (decimals like "3.5" and abbreviations like "p.m." don't count as full stops)
+        stops = list(_FULL_STOP_RE.finditer(text))
+        if len(stops) == 1 and stops[0].end() == len(text):
             text = text[:-1]
     elif style == "very_casual":
         # lowercase the start of the text, of each sentence and of each new line
         # (before the stops go, so "Done. See you" -> "done see you", not "done See you")
         text = re.sub(r"(^|" + _NOT_ABBR + r"[.!?]\s+|\n)(\w)",
                       lambda m: m.group(1) + m.group(2).lower(), text)
-        # no full stops, but keep decimals and the dots of "i.e." / "e.g." / "p.m."
-        text = re.sub(r"(?<![.\d])" + _NOT_ABBR + r"\.(?=\s|$)", "", text)
+        # no full stops (also after a number: "at 5."), but keep decimals and "i.e." / "p.m."
+        text = _FULL_STOP_RE.sub("", text)
         text = text.replace("!", "")
     return text.strip()
 
