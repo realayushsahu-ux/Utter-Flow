@@ -173,6 +173,11 @@ def test_very_casual_keeps_ie_and_eg():
     assert f.apply_style("Pick one, i.e. the red one.", "very_casual") == "pick one, i.e. the red one"
 
 
+def test_very_casual_keeps_am_pm():
+    assert f.apply_style("See you at 5 p.m. tomorrow.", "very_casual") == "see you at 5 p.m. tomorrow"
+    assert f.apply_style("Call me at 9 a.m.", "very_casual") == "call me at 9 a.m."
+
+
 def test_very_casual_keeps_decimals():
     assert "3.5" in f.apply_style("Version 3.5 is out.", "very_casual")
 
@@ -248,6 +253,11 @@ def test_tidy_keeps_ie_and_eg_lowercase():
     assert f.tidy("use a short name, i.e. something easy") == "Use a short name, i.e. something easy"
     assert f.tidy("bring snacks, e.g. chips and fruit") == "Bring snacks, e.g. chips and fruit"
     assert f.tidy("i think so. then i left") == "I think so. Then I left"
+
+
+def test_tidy_does_not_capitalise_after_am_pm():
+    assert f.tidy("see you at 5 p.m. tomorrow") == "See you at 5 p.m. tomorrow"
+    assert f.tidy("the call is at 9 A.M. sharp. bring notes") == "The call is at 9 A.M. sharp. Bring notes"
 
 
 def test_tidy_does_not_capitalise_after_a_pause():

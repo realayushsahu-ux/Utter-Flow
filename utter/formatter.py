@@ -129,6 +129,10 @@ def expand_inline_snippets(text: str, snippets: dict) -> str:
     return text
 
 
+# a dot right after "i.e", "e.g", "a.m" or "p.m" ends the abbreviation, not the sentence
+_NOT_ABBR = r"(?<!\b[iI]\.[eE])(?<!\b[eE]\.[gG])(?<!\b[aApP]\.[mM])"
+
+
 def tidy(text: str) -> str:
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r" *\n *", "\n", text)
@@ -136,8 +140,8 @@ def tidy(text: str) -> str:
     text = re.sub(r"([,;])(?=[^\s\d])", r"\1 ", text)
     text = re.sub(r",\s*([.!?])", r"\1", text)
     text = re.sub(r"^[,.\s]+", "", text)
-    # "i.e.", "e.g." and a pause "..." are not sentence ends, so the next word keeps its case
-    text = re.sub(r"(?<!\b[iI]\.[eE])(?<!\b[eE]\.[gG])(?<!\.\.)([.!?])\s+([a-z])",
+    # "i.e.", "e.g.", "a.m."/"p.m." and a pause "..." are not sentence ends, so the next word keeps its case
+    text = re.sub(_NOT_ABBR + r"(?<!\.\.)([.!?])\s+([a-z])",
                   lambda m: m.group(1) + " " + m.group(2).upper(), text)
     text = re.sub(r"\bi\b(?!\.e\.)", "I", text)
     text = re.sub(r"\bi'(m|ll|ve|d)\b", lambda m: "I'" + m.group(1), text)
@@ -157,10 +161,10 @@ def apply_style(text: str, style: str) -> str:
     elif style == "very_casual":
         # lowercase the start of the text, of each sentence and of each new line
         # (before the stops go, so "Done. See you" -> "done see you", not "done See you")
-        text = re.sub(r"(^|(?<!\b[iI]\.[eE])(?<!\b[eE]\.[gG])[.!?]\s+|\n)(\w)",
+        text = re.sub(r"(^|" + _NOT_ABBR + r"[.!?]\s+|\n)(\w)",
                       lambda m: m.group(1) + m.group(2).lower(), text)
-        # no full stops, but keep decimals and the dots of "i.e." / "e.g."
-        text = re.sub(r"(?<![.\d])(?<!\b[iI]\.[eE])(?<!\b[eE]\.[gG])\.(?=\s|$)", "", text)
+        # no full stops, but keep decimals and the dots of "i.e." / "e.g." / "p.m."
+        text = re.sub(r"(?<![.\d])" + _NOT_ABBR + r"\.(?=\s|$)", "", text)
         text = text.replace("!", "")
     return text.strip()
 
