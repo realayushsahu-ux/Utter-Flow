@@ -74,3 +74,8 @@ def test_page_builds_without_history():
     QApplication.instance() or QApplication([])
     page = DictionaryPage(SimpleNamespace())
     assert page.suggested_words() == []
+
+
+def test_possessive_counts_as_the_name_itself():
+    texts = ["I read Priyanka's notes. Then Priyanca's slides.", "Ask Priyanka's team. Ask Pryanka too."]
+    assert suggest_dictionary_words(texts) == ["Priyanka"]

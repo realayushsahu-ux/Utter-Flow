@@ -119,7 +119,8 @@ def suggest_dictionary_words(texts: list[str], known: list[str] = (), min_count:
     for text in texts:
         for sentence in re.split(r"[.!?\n]+", text or ""):
             for i, m in enumerate(_WORD.finditer(sentence)):
-                w = m.group().strip("'’-")
+                # "Priyanka's" is the name "Priyanka", not a new spelling of it
+                w = re.sub(r"['’]s$", "", m.group()).strip("'’-")
                 if i == 0 or len(w) < 3 or not w[0].isupper() or w.isupper() and len(w) < 4:
                     continue
                 key = _sound_key(w)
