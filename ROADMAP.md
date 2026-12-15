@@ -82,3 +82,4 @@ When nothing is left, each run finds one small real improvement (a bug, a missin
 - [x] 59. Keep the word after "a.m." / "p.m." lowercase ("5 p.m. tomorrow"), and keep their dots in "very casual" style
 - [x] 60. Keep the full stop when a filler ("um.", "uh.") ends a sentence, so two sentences don't run together
 - [x] 61. Keep repeated numbers ("PIN 1 1 2 2", "9 9 9") when collapsing stuttered words like "the the"
+- [x] 62. Short tidy dictation with repeated numbers ("My PIN is 1 1 2 2.") skips the AI cleanup, so the AI can't collapse the digits

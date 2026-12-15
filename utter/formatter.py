@@ -185,7 +185,8 @@ _FILLER_ANY = re.compile(FILLERS, re.IGNORECASE)
 _CORRECTION_RE = re.compile(
     r"\b(?:wait|actually|i mean|sorry|scratch that|delete that|rather|no no|matlab|nahi nahi)\b",
     re.IGNORECASE)
-_STUTTER_RE = re.compile(r"\b(\w+)[\s,]+\1\b", re.IGNORECASE)
+# a repeated word ("I I think"); repeated numbers ("PIN 1 1 2 2") are real, not stutters
+_STUTTER_RE = re.compile(r"\b(\w*[^\W\d]\w*)[\s,]+\1\b", re.IGNORECASE)
 CLEAN_MAX_WORDS = 12
 
 

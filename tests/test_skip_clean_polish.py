@@ -9,6 +9,8 @@ from utter.formatter import already_clean
     "Can you send me the report?",
     "Kal milte hain office mein.",
     "That sounds great!",
+    "My PIN is 1 1 2 2.",                            # repeated numbers are not a stutter
+    "Dial 9 9 9 now.",
 ])
 def test_clean_text_skips_ai(text):
     assert already_clean(text)
@@ -22,6 +24,7 @@ def test_clean_text_skips_ai(text):
     "See you at 5, no wait, at 6.",                  # self-correction
     "Actually let's meet on Friday.",                # correction cue
     "I I think we should go.",                       # stutter
+    "We need 2 2 boxes, the the red ones.",          # word stutter next to numbers
     "Kal milte hain, matlab parson milte hain.",     # Hinglish correction
     "This is a much longer sentence that goes on and on with many words in it.",  # too long
 ])
