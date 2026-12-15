@@ -133,11 +133,14 @@ def match_snippet(text: str, snippets: dict) -> str | None:
 
 
 def expand_inline_snippets(text: str, snippets: dict) -> str:
-    for trigger, expansion in sorted(snippets.items(), key=lambda kv: -len(kv[0])):
-        if trigger.strip():
-            text = re.sub(r"(?<!\w)" + re.escape(trigger.strip()) + r"(?!\w)",
-                          lambda _m, e=expansion: fill_snippet_vars(e), text, flags=re.IGNORECASE)
-    return text
+    """Expand every snippet trigger in one pass (longest trigger first), so the text a snippet
+    puts in ("demo@example.com") is never expanded again by another trigger ("example")."""
+    items = [(t.strip(), e) for t, e in sorted(snippets.items(), key=lambda kv: -len(kv[0])) if t.strip()]
+    if not items:
+        return text
+    rx = re.compile(r"(?<!\w)(?:" + "|".join("(" + re.escape(t) + ")" for t, _e in items) + r")(?!\w)",
+                    re.IGNORECASE)
+    return rx.sub(lambda m: fill_snippet_vars(items[m.lastindex - 1][1]), text)
 
 
 # a dot right after "i.e", "e.g", "a.m" or "p.m" ends the abbreviation, not the sentence

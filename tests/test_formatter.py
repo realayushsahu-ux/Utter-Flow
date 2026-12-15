@@ -130,6 +130,17 @@ def test_inline_snippet_url_stays_intact():
         "Check https://example.com/demo?a=1 please"
 
 
+def test_inline_snippet_expansion_is_not_expanded_again():
+    snips = {"my email": "demo@example.com", "example": "https://demo.test"}
+    assert f.expand_inline_snippets("send to my email or see example", snips) == \
+        "send to demo@example.com or see https://demo.test"
+
+
+def test_inline_snippet_longest_trigger_wins():
+    snips = {"sig": "Short", "sig long": "Long Demo"}
+    assert f.expand_inline_snippets("Sig long and SIG", snips) == "Long Demo and Short"
+
+
 def test_match_snippet_none():
     assert f.match_snippet("nothing here", {"sig": "x"}) is None
 
