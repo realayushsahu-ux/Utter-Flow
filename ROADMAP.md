@@ -90,3 +90,4 @@ When nothing is left, each run finds one small real improvement (a bug, a missin
 - [x] 67. Replacements: apply every rule in one pass, so one rule's output ("color") is never changed again by another rule ("color" -> "colour")
 - [x] 68. Fillers: keep "mm" after a number ("a 10 mm bolt"), since it means millimetres, not a pause
 - [x] 69. AI cleanup: keep quotes that belong to the text ('"Ship it," she said, "today."'), only drop the ones the AI wraps its answer in
+- [x] 70. AI cleanup: keep a "<" or ">" at the start or end of the text ("<3 miss you"), only drop the <<< >>> markers the AI echoes back

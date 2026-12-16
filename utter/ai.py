@@ -98,7 +98,8 @@ def _chat(prompt: str, s, timeout: float, smart: bool = False) -> str:
 def _strip_wrappers(out: str, original: str = "") -> str:
     """Drop the <<< >>> or quotes a model wraps its answer in. Quotes stay when they are part of
     the text: the input was quoted too, or the same quote also appears inside ('"Hi," he said, "bye."')."""
-    out = out.strip().strip("<>").strip()
+    # only the <<< >>> markers from the prompt, so a heart "<3" or an arrow "->" survives
+    out = re.sub(r"^<<<|>>>$", "", out.strip()).strip()
     if len(out) > 1 and out[0] == out[-1] and out[0] in "\"'`":
         q, orig = out[0], original.strip()
         quoted_input = len(orig) > 1 and orig[0] == orig[-1] == q

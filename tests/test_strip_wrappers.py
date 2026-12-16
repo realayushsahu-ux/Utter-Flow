@@ -15,6 +15,10 @@ from utter import ai
     ('"Ship it," she said, "today."', "ship it she said today", '"Ship it," she said, "today."'),
     # the input itself was quoted
     ('"Lunch at one."', '"lunch at one"', '"Lunch at one."'),
+    # a single "<" or ">" at either end is part of the text, not a wrapper
+    ("<3 miss you already.", "less than three miss you already", "<3 miss you already."),
+    ("Next step: Settings > Sound >", "next step settings sound", "Next step: Settings > Sound >"),
+    ("<<<<3 miss you.>>>", "less than three miss you", "<3 miss you."),
 ])
 def test_strip_wrappers(out, original, expected):
     assert ai._strip_wrappers(out, original) == expected
