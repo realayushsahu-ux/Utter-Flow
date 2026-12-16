@@ -34,6 +34,14 @@ def test_repeated_numbers_are_kept():
     assert f.remove_fillers("call 9 9 9 now now") == "call 9 9 9 now"
 
 
+def test_intended_repeats_are_kept():
+    assert f.remove_fillers("ok bye bye") == "ok bye bye"
+    assert f.remove_fillers("Ha ha ha that was fun") == "Ha ha ha that was fun"
+    assert f.remove_fillers("dheere dheere chalo, kabhi kabhi aana") == "dheere dheere chalo, kabhi kabhi aana"
+    # a real stutter next to them is still fixed
+    assert f.remove_fillers("the the train left, bye bye") == "the train left, bye bye"
+
+
 def test_fillers_kept_when_disabled():
     out = f.format_text("um hello", settings(remove_fillers=False))
     assert out.lower().startswith("um")

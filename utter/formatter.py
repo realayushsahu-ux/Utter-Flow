@@ -57,10 +57,23 @@ def _drop_filler(m: re.Match) -> str:
     return " "
 
 
+# words people repeat on purpose ("bye bye", Hinglish "dheere dheere" = slowly), never stutters
+KEEP_REPEATED = frozenset({
+    "bye", "ha", "knock", "night",
+    "dheere", "kabhi", "alag", "jaldi", "thoda", "saath", "baar", "ghar", "sach",
+    "chhote", "bade", "apne", "kya", "kaun", "kahan", "haan",
+})
+
+
+def _drop_stutter(m: re.Match) -> str:
+    return m.group() if m.group(1).lower() in KEEP_REPEATED else m.group(1)
+
+
 def remove_fillers(text: str) -> str:
     out = _FILLER_RE.sub(_drop_filler, text)
-    # "the the" -> "the", but repeated numbers are real ("PIN 1 1 2 2", "9 9 9")
-    out = re.sub(r"\b(\w*[^\W\d]\w*)( \1\b)+", r"\1", out, flags=re.IGNORECASE)
+    # "the the" -> "the", but repeated numbers are real ("PIN 1 1 2 2", "9 9 9"),
+    # and so are repeats like "bye bye" or "kabhi kabhi"
+    out = re.sub(r"\b(\w*[^\W\d]\w*)( \1\b)+", _drop_stutter, out, flags=re.IGNORECASE)
     return out
 
 

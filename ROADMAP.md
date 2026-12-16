@@ -93,3 +93,4 @@ When nothing is left, each run finds one small real improvement (a bug, a missin
 - [x] 70. AI cleanup: keep a "<" or ">" at the start or end of the text ("<3 miss you"), only drop the <<< >>> markers the AI echoes back
 - [x] 71. Dictionary: apply every word in one pass, longest first, so "JS" never turns "Next.js" into "Next.JS"
 - [x] 72. Settings: a local model name the list does not know (e.g. "large-v3" in an old settings.json) shows the default instead of crashing the Settings page
+- [x] 73. Fillers: keep words repeated on purpose ("bye bye", "ha ha", Hinglish "dheere dheere", "kabhi kabhi") instead of collapsing them like a stutter
