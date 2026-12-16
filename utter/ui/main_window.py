@@ -962,7 +962,9 @@ class SettingsPage(QWidget):
         self.model = QComboBox()
         for k, v in LOCAL_MODELS:
             self.model.addItem(v, k)
-        self.model.setCurrentIndex([k for k, _ in LOCAL_MODELS].index(s.local_model))
+        # an unknown name (old or hand-edited settings.json) shows the default instead of crashing the page
+        i = self.model.findData(s.local_model)
+        self.model.setCurrentIndex(i if i >= 0 else self.model.findData("base"))
         self.model.currentIndexChanged.connect(self._model_changed)
         self.model_row = row("Local model", "Used offline or when no Groq key is set. Bigger = more accurate, slower.", self.model)
         l.addWidget(self.model_row)
