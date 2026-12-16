@@ -224,7 +224,10 @@ def already_clean(raw: str) -> bool:
         return False
     if not text[0].isupper() or text[-1] not in ".?!":
         return False
-    return not (_FILLER_ANY.search(text) or _CORRECTION_RE.search(text) or _STUTTER_RE.search(text))
+    if _FILLER_ANY.search(text) or _CORRECTION_RE.search(text):
+        return False
+    # "Bye bye." or "Dheere dheere chalo." repeat a word on purpose, so they are not stutters
+    return not any(m.group(1).lower() not in KEEP_REPEATED for m in _STUTTER_RE.finditer(text))
 
 
 def format_text(raw: str, s, style: str = "formal") -> str:
