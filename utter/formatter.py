@@ -4,7 +4,8 @@ from __future__ import annotations
 import re
 from datetime import datetime
 
-FILLERS = r"\b(?:u+m+|u+h+m*|e+r+m+|a+h+|h+m+|mm+|uh-huh)\b"
+# "mm" right after a number is millimetres ("a 10 mm bolt"), not a filler
+FILLERS = r"\b(?:u+m+|u+h+m*|e+r+m+|a+h+|h+m+|(?<!\d )mm+|uh-huh)\b"
 _FILLER_RE = re.compile(r"[,\s]*" + FILLERS + r"[,.]?", re.IGNORECASE)
 _SCRATCH_RE = re.compile(r"[,.]?\s*\b(?:scratch that|delete that)\b[,.!]?", re.IGNORECASE)
 _NEWPARA_RE = re.compile(r"[,.]?\s*\bnew paragraph\b[,.]?\s*", re.IGNORECASE)

@@ -52,6 +52,13 @@ def test_filler_regex_does_not_eat_real_words():
     assert f.remove_fillers("umbrella and hmmm").startswith("umbrella")
 
 
+def test_millimetres_after_a_number_are_kept():
+    assert f.format_text("use a 10 mm bolt, mm, and a 5mm washer", settings()) == \
+        "Use a 10 mm bolt and a 5mm washer"
+    assert f.already_clean("Use a 10 mm bolt.")
+    assert not f.already_clean("Mm I think so.")
+
+
 # --- scratch that --------------------------------------------------------
 
 def test_scratch_that_drops_previous_sentence():

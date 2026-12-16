@@ -88,3 +88,4 @@ When nothing is left, each run finds one small real improvement (a bug, a missin
 - [x] 65. Inline snippets: expand every trigger in one pass, so a snippet's own text ("demo@example.com") is never changed by another trigger ("example")
 - [x] 66. Dictionary suggestions: treat "Priyanka's" as the name "Priyanka", so a possessive is never suggested as its own spelling
 - [x] 67. Replacements: apply every rule in one pass, so one rule's output ("color") is never changed again by another rule ("color" -> "colour")
+- [x] 68. Fillers: keep "mm" after a number ("a 10 mm bolt"), since it means millimetres, not a pause
