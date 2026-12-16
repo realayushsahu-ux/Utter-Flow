@@ -91,12 +91,15 @@ def apply_newlines(text: str) -> str:
 
 
 def apply_replacements(text: str, replacements: dict) -> str:
-    for wrong, right in sorted(replacements.items(), key=lambda kv: -len(kv[0])):
-        if wrong.strip():
-            # a function, not a string, so backslashes in the user's text (C:\notes) stay literal
-            text = re.sub(r"(?<!\w)" + re.escape(wrong.strip()) + r"(?!\w)",
-                          lambda _m, r=right: r, text, flags=re.IGNORECASE)
-    return text
+    """Apply every rule in one pass (longest first), so the text one rule puts in
+    ("colour" -> "color") is never changed again by another rule ("color" -> "colour")."""
+    items = [(w.strip(), r) for w, r in sorted(replacements.items(), key=lambda kv: -len(kv[0])) if w.strip()]
+    if not items:
+        return text
+    rx = re.compile(r"(?<!\w)(?:" + "|".join("(" + re.escape(w) + ")" for w, _r in items) + r")(?!\w)",
+                    re.IGNORECASE)
+    # a function, not a string, so backslashes in the user's text (C:\notes) stay literal
+    return rx.sub(lambda m: items[m.lastindex - 1][1], text)
 
 
 def apply_dictionary_case(text: str, words: list) -> str:

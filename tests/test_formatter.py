@@ -111,6 +111,14 @@ def test_longest_replacement_wins():
     assert f.apply_replacements("see you at demo day", reps) == "see you at Launch Day"
 
 
+def test_replacements_apply_in_one_pass():
+    # a rule's output is never rewritten by another rule
+    assert f.apply_replacements("colour and color", {"colour": "color", "color": "colour"}) == "color and colour"
+    reps = {"gm": "good morning team", "team": "squad"}
+    assert f.apply_replacements("gm, big day for the team", reps) == "good morning team, big day for the squad"
+    assert f.apply_replacements("nothing here", {"  ": "x"}) == "nothing here"
+
+
 def test_backslashes_in_replacement_and_dictionary_stay_literal():
     # used to crash with "bad escape" (re.sub read the user's text as a template)
     reps = {"demo folder": "D:\\projects\\demo", "group one": "\\1"}
