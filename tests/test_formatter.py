@@ -67,6 +67,13 @@ def test_millimetres_after_a_number_are_kept():
     assert not f.already_clean("Mm I think so.")
 
 
+def test_uh_huh_is_removed_whole():
+    # "uh" alone must not match first and leave "-huh" behind
+    assert f.format_text("Uh-huh, that works.", settings()) == "That works."
+    assert f.format_text("okay uh-huh sounds good", settings()) == "Okay sounds good"
+    assert not f.already_clean("Uh-huh that works.")
+
+
 # --- scratch that --------------------------------------------------------
 
 def test_scratch_that_drops_previous_sentence():

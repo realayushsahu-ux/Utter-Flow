@@ -4,8 +4,9 @@ from __future__ import annotations
 import re
 from datetime import datetime
 
-# "mm" right after a number is millimetres ("a 10 mm bolt"), not a filler
-FILLERS = r"\b(?:u+m+|u+h+m*|e+r+m+|a+h+|h+m+|(?<!\d )mm+|uh-huh)\b"
+# "mm" right after a number is millimetres ("a 10 mm bolt"), not a filler.
+# "uh-huh" comes first, or "uh" would match alone and leave "-huh" behind.
+FILLERS = r"\b(?:uh-huh|u+m+|u+h+m*|e+r+m+|a+h+|h+m+|(?<!\d )mm+)\b"
 _FILLER_RE = re.compile(r"[,\s]*" + FILLERS + r"[,.]?", re.IGNORECASE)
 _SCRATCH_RE = re.compile(r"[,.]?\s*\b(?:scratch that|delete that)\b[,.!]?", re.IGNORECASE)
 _NEWPARA_RE = re.compile(r"[,.]?\s*\bnew paragraph\b[,.]?\s*", re.IGNORECASE)
