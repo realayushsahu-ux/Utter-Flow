@@ -95,10 +95,16 @@ def _chat(prompt: str, s, timeout: float, smart: bool = False) -> str:
     return r.json().get("response", "").strip()
 
 
-def _strip_wrappers(out: str) -> str:
+def _strip_wrappers(out: str, original: str = "") -> str:
+    """Drop the <<< >>> or quotes a model wraps its answer in. Quotes stay when they are part of
+    the text: the input was quoted too, or the same quote also appears inside ('"Hi," he said, "bye."')."""
     out = out.strip().strip("<>").strip()
     if len(out) > 1 and out[0] == out[-1] and out[0] in "\"'`":
-        out = out[1:-1]
+        q, orig = out[0], original.strip()
+        quoted_input = len(orig) > 1 and orig[0] == orig[-1] == q
+        inner = re.sub(r"(?<=\w)'(?=\w)", "", out[1:-1])   # an apostrophe ("It's") is not a quote
+        if q not in inner and not quoted_input:
+            out = out[1:-1]
     return out.strip()
 
 
@@ -107,7 +113,8 @@ def polish(text: str, s, style: str) -> str:
     if not text or len(text.split()) < 3:
         return text
     try:
-        out = _strip_wrappers(_chat(POLISH_PROMPT.format(text=text, tone=TONES.get(style, "")), s, timeout=10))
+        out = _strip_wrappers(_chat(POLISH_PROMPT.format(text=text, tone=TONES.get(style, "")), s, timeout=10),
+                              text)
         # guard: reject answers that are wildly longer than the input (the model "answered" instead)
         if out and len(out) < len(text) * 1.6 + 40:
             return out
@@ -142,7 +149,7 @@ def command(instruction: str, selected: str, s) -> str:
         prompt = COMMAND_PROMPT.format(instruction=instruction, text=selected)
     else:
         prompt = GENERATE_PROMPT.format(instruction=instruction)
-    return _strip_wrappers(_chat(prompt, s, timeout=45, smart=True))
+    return _strip_wrappers(_chat(prompt, s, timeout=45, smart=True), selected)
 
 
 ROMAN_PROMPT = """Rewrite this text in Roman (Latin) letters exactly the way Indians type Hinglish on WhatsApp,
@@ -162,7 +169,7 @@ def romanize(text: str, s) -> str:
     if not has_devanagari(text):
         return text
     try:
-        out = _strip_wrappers(_chat(ROMAN_PROMPT.format(text=text), s, timeout=10))
+        out = _strip_wrappers(_chat(ROMAN_PROMPT.format(text=text), s, timeout=10), text)
         if out and not has_devanagari(out):
             return out
     except Exception:
