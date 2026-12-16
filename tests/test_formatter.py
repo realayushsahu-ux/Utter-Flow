@@ -134,6 +134,15 @@ def test_backslashes_in_replacement_and_dictionary_stay_literal():
     assert f.apply_dictionary_case("use c\\d here", ["C\\D"]) == "use C\\D here"
 
 
+def test_dictionary_case_applies_in_one_pass():
+    # a short word never re-cases the inside of a longer one, whatever the list order
+    for words in (["Next.js", "JS"], ["JS", "Next.js"]):
+        assert f.apply_dictionary_case("built with next.js and plain js", words) == \
+            "built with Next.js and plain JS"
+    assert f.apply_dictionary_case("asp.net or .net", ["NET", "ASP.NET"]) == "ASP.NET or .NET"
+    assert f.apply_dictionary_case("nothing here", ["  ", ""]) == "nothing here"
+
+
 # --- snippets ------------------------------------------------------------
 
 def test_whole_text_snippet():

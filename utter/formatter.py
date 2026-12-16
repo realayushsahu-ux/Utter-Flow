@@ -104,12 +104,14 @@ def apply_replacements(text: str, replacements: dict) -> str:
 
 
 def apply_dictionary_case(text: str, words: list) -> str:
-    """Force the exact spelling/case of dictionary words (e.g. 'openai' -> 'OpenAI')."""
-    for w in words:
-        w = w.strip()
-        if w:
-            text = re.sub(r"(?<!\w)" + re.escape(w) + r"(?!\w)", lambda _m, w=w: w, text, flags=re.IGNORECASE)
-    return text
+    """Force the exact spelling/case of dictionary words (e.g. 'openai' -> 'OpenAI').
+    One pass, longest word first, so a short word ("JS") never re-cases a longer one ("Next.js")."""
+    items = sorted(dict.fromkeys(w.strip() for w in words if w.strip()), key=len, reverse=True)
+    if not items:
+        return text
+    rx = re.compile(r"(?<!\w)(?:" + "|".join("(" + re.escape(w) + ")" for w in items) + r")(?!\w)",
+                    re.IGNORECASE)
+    return rx.sub(lambda m: items[m.lastindex - 1], text)
 
 
 _SNIPPET_VAR_RE = re.compile(r"\{(date|time|day)\}", re.IGNORECASE)
