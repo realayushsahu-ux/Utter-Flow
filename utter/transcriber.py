@@ -103,8 +103,7 @@ class Transcriber:
             w.setframerate(SAMPLE_RATE)
             w.writeframes((np.clip(audio, -1, 1) * 32767).astype(np.int16).tobytes())
         data = {"model": s.groq_model, "response_format": "json", "temperature": "0"}
-        if whisper_lang(s):
-            data["language"] = whisper_lang(s)
+        data["language"] = whisper_lang(s)
         p = _prompt(s)
         if p:
             data["prompt"] = p[:800]
@@ -176,10 +175,9 @@ def boost_quiet(audio: np.ndarray, target: float = 0.5, quiet_below: float = 0.2
 
 
 def whisper_lang(s):
-    """'hinglish' = Hindi audio model (so Hindi is never translated to English)."""
-    if s.language == "auto":
-        return None
-    return "hi" if s.language == "hinglish" else s.language
+    """Always Hindi or English, never auto-detect: it can guess another language, or hear an
+    Indian accent as English and translate Hindi. Hindi mode also writes English correctly."""
+    return "en" if s.language == "en" else "hi"
 
 
 HINGLISH_HINT = "Haan, main kal office aaunga. Okay, let's meet at 6 pm, theek hai?"
@@ -189,7 +187,7 @@ ENGLISH_HINT = "Hello, how are you? I'm doing well, thanks."
 def _prompt(s) -> str:
     """Style hint for Whisper: it copies the script, language mix and punctuation of the prompt.
     Written as natural speech (never labels like 'Vocabulary:', which Whisper can echo back)."""
-    base = HINGLISH_HINT if s.language in ("auto", "hinglish", "hi") else ENGLISH_HINT
+    base = ENGLISH_HINT if s.language == "en" else HINGLISH_HINT
     words = ["Utter"] + list(s.dictionary) + list(s.replacements.values())
     return base + " " + ", ".join(words[:60]) + "."
 

@@ -80,7 +80,7 @@ class Settings:
     # Speech engine
     engine: str = "groq"                    # groq (fast, falls back to local) | local
     local_model: str = "base"                # tiny | base | small | medium | large-v3-turbo
-    language: str = "auto"                  # auto | en | hi | ...
+    language: str = "hinglish"              # hinglish (Hindi + English) | en (English only)
     roman_hindi: bool = True                # write Hindi as Hinglish (Roman letters), not Devanagari
     hinglish_spellings: bool = False        # tidy Hinglish spellings: "nahin" -> "nahi", "bohot" -> "bahut"
     groq_api_key: str = ""
@@ -161,8 +161,8 @@ def _clean_vocab(s: Settings) -> None:
         if style in STYLES:
             styles[cat] = style
     s.styles = styles
-    # "language": "EN" or " hi " typed by hand would be sent to Whisper as-is and fail; blank means auto
-    s.language = s.language.strip().lower() or "auto"
+    # Only Hindi and English are supported. Older settings ("auto", "hi", "fr"...) become Hindi + English.
+    s.language = "en" if s.language.strip().lower() in ("en", "english") else "hinglish"
     # "engine": "Groq" or "pill_position": "Top" typed by hand would never match "groq" / "top" and
     # silently pick the other choice; an unknown value falls back to the default
     base = Settings()

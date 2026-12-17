@@ -88,7 +88,7 @@ Hold **Ctrl + Win**, talk, let go. Your words appear wherever your cursor is: Wh
    - Go to [console.groq.com/keys](https://console.groq.com/keys) and sign in
    - **Create API Key** and copy it (it starts with `gsk_`)
    - In Utter: **Settings → Groq API key**, paste it and press **Test key**
-4. Speak Hindi? Set **Settings → Language → Hinglish**.
+4. Utter understands **Hindi and English**, mixed or separate. Never speak Hindi? Set **Settings → Language → English only**.
 
 Want a stand-alone `.exe`? Double-click **`Build Utter.exe.bat`**.
 It installs PyInstaller, builds into `dist\Utter\` (about 400 MB, takes a few minutes) and prints

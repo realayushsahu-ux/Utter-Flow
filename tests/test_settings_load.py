@@ -92,8 +92,17 @@ def test_hand_typed_language_is_cleaned(tmp_path, monkeypatch):
     s = _load(tmp_path, monkeypatch, {"language": "Hinglish"})
     assert transcriber.whisper_lang(s) == "hi"
     s = _load(tmp_path, monkeypatch, {"language": "  "})
-    assert s.language == "auto"
-    assert transcriber.whisper_lang(s) is None
+    assert s.language == "hinglish"
+
+
+def test_only_hindi_and_english_are_supported(tmp_path, monkeypatch):
+    from utter import transcriber
+    from utter.ui.main_window import LANGUAGES
+    assert [k for k, _ in LANGUAGES] == ["hinglish", "en"]
+    for old in ("auto", "hi", "fr", "ur", "zh"):          # choices older versions offered
+        s = _load(tmp_path, monkeypatch, {"language": old})
+        assert s.language == "hinglish"
+        assert transcriber.whisper_lang(s) == "hi"
 
 
 def test_hand_typed_choices_are_cleaned(tmp_path, monkeypatch):

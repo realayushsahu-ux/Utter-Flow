@@ -18,10 +18,7 @@ from ..timing import StageTimes
 from .logo import app_icon, logo_pixmap
 from .theme import c as theme_color, is_dark
 
-LANGUAGES = [("auto", "Auto-detect"), ("hinglish", "Hinglish - Hindi + English mix"), ("en", "English"), ("hi", "Hindi"), ("es", "Spanish"),
-             ("fr", "French"), ("de", "German"), ("pt", "Portuguese"), ("ar", "Arabic"), ("bn", "Bengali"),
-             ("mr", "Marathi"), ("ta", "Tamil"), ("te", "Telugu"), ("ur", "Urdu"), ("ja", "Japanese"),
-             ("zh", "Chinese"), ("ru", "Russian"), ("it", "Italian"), ("ko", "Korean")]
+LANGUAGES = [("hinglish", "Hindi + English"), ("en", "English only")]
 LOCAL_MODELS = [("tiny", "Tiny - fastest, rough"), ("base", "Base - fast"),
                 ("small", "Small - balanced (recommended for CPU)"), ("medium", "Medium - accurate, slower"),
                 ("large-v3-turbo", "Large v3 Turbo - best, needs a strong PC/GPU")]
@@ -994,7 +991,7 @@ class SettingsPage(QWidget):
             self.lang.addItem(v, k)
         self.lang.setCurrentIndex(max(0, [k for k, _ in LANGUAGES].index(s.language) if s.language in dict(LANGUAGES) else 0))
         self.lang.currentIndexChanged.connect(lambda: self._set("language", self.lang.currentData()))
-        l.addWidget(row("Language", "Speak Hindi? Pick Hinglish - Auto-detect often hears an Indian accent as English and translates.", self.lang))
+        l.addWidget(row("Language", "Hindi + English: speak either one, or mix them. English only: if you never speak Hindi.", self.lang))
         self.roman = Toggle(s.roman_hindi)
         self.roman.toggled.connect(lambda v: self._set("roman_hindi", v))
         l.addWidget(row("Hindi in Hinglish letters", "Writes \"main kal aaunga\" instead of \"मैं कल आऊंगा\". "

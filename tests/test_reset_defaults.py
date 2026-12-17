@@ -14,7 +14,7 @@ def _customised() -> Settings:
     s = Settings()
     s.hotkey = "ctrl+alt"
     s.engine = "local"
-    s.language = "hinglish"
+    s.language = "en"
     s.sounds = False
     s.max_record_minutes = 15
     s.pill_position = "top"
