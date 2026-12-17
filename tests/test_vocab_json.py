@@ -65,3 +65,15 @@ def test_import_skips_dictionary_words_that_differ_only_in_case():
     counts = import_vocab(s, json.dumps({"dictionary": ["kubernetes", "OpenAI", "openai", "NAMASTE"]}))
     assert counts["dictionary"] == 1
     assert s.dictionary == ["Kubernetes", "Namaste", "OpenAI"]
+
+
+def test_import_skips_values_that_are_not_text():
+    s = Settings()
+    text = json.dumps({"dictionary": ["Namaste", None, True, ["x"], 42],
+                       "replacements": {"brb": None, "demo app": "DemoApp", "flag": False},
+                       "snippets": {"my pin": 1234, "empty": None, "list": ["a"]}})
+    counts = import_vocab(s, text)
+    assert s.dictionary == ["Namaste", "42"]
+    assert s.replacements == {"demo app": "DemoApp"}
+    assert s.snippets == {"my pin": "1234"}
+    assert counts == {"dictionary": 2, "replacements": 1, "snippets": 1}

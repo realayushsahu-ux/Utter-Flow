@@ -215,15 +215,15 @@ def import_vocab(s: Settings, text: str) -> dict:
     # case-insensitive: "openai" next to "OpenAI" would fight over the spelling, so the existing one stays
     have = {str(w).strip().casefold() for w in s.dictionary}
     for w in words:
-        w = str(w).strip()
+        w = (_as_text(w) or "").strip()   # null / true / lists in the file are skipped, not added as "None"
         if w and w.casefold() not in have:
             s.dictionary.append(w)
             have.add(w.casefold())
             counts["dictionary"] += 1
     for key, target in (("replacements", s.replacements), ("snippets", s.snippets)):
         for a, b in (reps if key == "replacements" else snips).items():
-            a, b = str(a).strip(), str(b)
-            if a and b.strip() and target.get(a) != b:
+            a, b = str(a).strip(), _as_text(b)
+            if a and b is not None and b.strip() and target.get(a) != b:
                 target[a] = b
                 counts[key] += 1
     return counts

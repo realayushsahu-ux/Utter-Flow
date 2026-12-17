@@ -97,3 +97,4 @@ When nothing is left, each run finds one small real improvement (a bug, a missin
 - [x] 74. Skip the AI cleanup for short tidy text with a word repeated on purpose ("Okay bye bye, see you tomorrow."), as it is not a stutter
 - [x] 75. Fillers: remove "uh-huh" whole, instead of dropping only "uh" and leaving "-huh" in the text
 - [x] 76. Settings: a number typed into settings.json's dictionary, replacements or snippets ("my pin": 1234) is read as text instead of crashing dictation
+- [x] 77. Dictionary import: skip null, true/false and list entries in a backup file instead of adding them as the text "None" / "True" (numbers are still read as text)
