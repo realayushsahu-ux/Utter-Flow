@@ -39,3 +39,17 @@ def test_valid_values_are_kept(tmp_path, monkeypatch):
 def test_not_a_dict_gives_defaults(tmp_path, monkeypatch):
     s = _load(tmp_path, monkeypatch, ["not", "settings"])
     assert s == config.Settings()
+
+
+def test_numbers_in_vocab_become_text(tmp_path, monkeypatch):
+    s = _load(tmp_path, monkeypatch, {
+        "dictionary": ["Kubernetes", 42, None, True, {"x": 1}],
+        "replacements": {"one": 1, "bad": None, "cloud code": "Claude Code"},
+        "snippets": {"my pin": 1234, "rate": 2.5, "list": ["a"]}})
+    assert s.dictionary == ["Kubernetes", "42"]
+    assert s.replacements == {"one": "1", "cloud code": "Claude Code"}
+    assert s.snippets == {"my pin": "1234", "rate": "2.5"}
+    # dictation with these settings must not crash
+    from utter import formatter
+    assert formatter.format_text("my pin", s) == "1234"
+    assert formatter.format_text("say one now", s, "casual") == "Say 1 now"

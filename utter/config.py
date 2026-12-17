@@ -124,6 +124,23 @@ def _same_kind(default, value) -> bool:
     return isinstance(value, type(default))
 
 
+def _as_text(value) -> str | None:
+    """A hand-typed number ("my pin": 1234) becomes "1234"; null, true/false, lists and objects -> None."""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return str(value)
+    return None
+
+
+def _clean_vocab(s: Settings) -> None:
+    """Dictionary words, replacements and snippets must be text, or dictation crashes on them."""
+    s.dictionary = [w for w in map(_as_text, s.dictionary) if w is not None]
+    for key in ("replacements", "snippets"):
+        setattr(s, key, {k: v for k, v in ((k, _as_text(v)) for k, v in getattr(s, key).items())
+                         if v is not None})
+
+
 class SettingsStore:
     def __init__(self) -> None:
         self._lock = threading.Lock()
@@ -137,6 +154,7 @@ class SettingsStore:
                 for k, v in data.items():
                     if hasattr(base, k) and _same_kind(getattr(base, k), v):
                         setattr(base, k, v)
+                _clean_vocab(base)
                 return base
             except Exception:
                 pass
