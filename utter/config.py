@@ -149,6 +149,14 @@ def _clean_vocab(s: Settings) -> None:
             keys = [app_key(n) for n in names if isinstance(n, str)]
             apps[cat] = list(dict.fromkeys(k for k in keys if k))
     s.custom_apps = apps
+    # "styles": {"work": "Casual"} or "very casual" typed by hand means the style, not silently formal;
+    # an unknown style or a non-text one is dropped, so that app type uses the "formal" fallback
+    styles = {}
+    for cat, style in s.styles.items():
+        style = style.strip().lower().replace(" ", "_").replace("-", "_") if isinstance(style, str) else None
+        if style in STYLES:
+            styles[cat] = style
+    s.styles = styles
 
 
 class SettingsStore:

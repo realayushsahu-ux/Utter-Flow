@@ -100,3 +100,4 @@ When nothing is left, each run finds one small real improvement (a bug, a missin
 - [x] 77. Dictionary import: skip null, true/false and list entries in a backup file instead of adding them as the text "None" / "True" (numbers are still read as text)
 - [x] 78. Settings: a hand-typed app name in settings.json's custom_apps ("work": "Figma.exe") is read as a one-item list of process names, so "fig" is not matched inside "figma" and "Add app" cannot crash
 - [x] 79. Settings: a hand-typed Command Mode preset in settings.json ("rate it": 5) is read as text and a null one is dropped, instead of crashing the Settings page
+- [x] 80. Settings: a hand-typed style in settings.json ("work": "Casual", "very casual") is read as that style instead of silently falling back to formal; an unknown one is dropped

@@ -72,3 +72,13 @@ def test_hand_typed_command_presets_are_text(tmp_path, monkeypatch):
     from utter import ai
     assert ai.expand_preset("Rate it.", s.command_presets) == "5"
     assert ai.expand_preset("Broken.", s.command_presets) == "Broken."
+
+
+def test_hand_typed_styles_are_cleaned(tmp_path, monkeypatch):
+    s = _load(tmp_path, monkeypatch, {"styles": {
+        "personal": "Very Casual", "work": " Casual ", "email": "very-casual", "other": "fancy",
+        "extra": None}})
+    assert s.styles == {"personal": "very_casual", "work": "casual", "email": "very_casual"}
+    from utter import formatter
+    assert formatter.format_text("see you soon", s, s.styles["personal"]) == "see you soon"
+    assert formatter.format_text("see you soon", s, s.styles.get("other", "formal")) == "See you soon"
