@@ -94,3 +94,13 @@ def test_hand_typed_language_is_cleaned(tmp_path, monkeypatch):
     s = _load(tmp_path, monkeypatch, {"language": "  "})
     assert s.language == "auto"
     assert transcriber.whisper_lang(s) is None
+
+
+def test_hand_typed_choices_are_cleaned(tmp_path, monkeypatch):
+    # "Groq" must still mean the Groq engine, not silently fall back to slow local transcription
+    s = _load(tmp_path, monkeypatch, {"engine": " Groq ", "ai_provider": "OLLAMA", "pill_position": "Top"})
+    assert (s.engine, s.ai_provider, s.pill_position) == ("groq", "ollama", "top")
+    # unknown words fall back to the defaults
+    s = _load(tmp_path, monkeypatch, {"engine": "cloud", "ai_provider": "", "pill_position": "left"})
+    base = config.Settings()
+    assert (s.engine, s.ai_provider, s.pill_position) == (base.engine, base.ai_provider, base.pill_position)

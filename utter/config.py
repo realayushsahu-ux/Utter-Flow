@@ -114,6 +114,10 @@ class Settings:
     tips_dismissed: bool = False            # Home "How to use" cards closed by the user
 
 
+# Settings that hold one of a few fixed words, compared exactly by the app
+CHOICES = {"engine": ("groq", "local"), "ai_provider": ("groq", "ollama"), "pill_position": ("bottom", "top")}
+
+
 def _same_kind(default, value) -> bool:
     """True if a loaded value has the default's type, so a damaged settings.json
     (e.g. "styles": null) falls back to the default instead of crashing later."""
@@ -135,7 +139,7 @@ def _as_text(value) -> str | None:
 
 def _clean_vocab(s: Settings) -> None:
     """Dictionary words, replacements, snippets, Command presets and custom app names must be text,
-    or dictation (and the Settings page) crashes on them. Styles and the language code are tidied too."""
+    or dictation (and the Settings page) crashes on them. Styles, the language and fixed choices are tidied too."""
     s.dictionary = [w for w in map(_as_text, s.dictionary) if w is not None]
     for key in ("replacements", "snippets", "command_presets"):
         setattr(s, key, {k: v for k, v in ((k, _as_text(v)) for k, v in getattr(s, key).items())
@@ -159,6 +163,12 @@ def _clean_vocab(s: Settings) -> None:
     s.styles = styles
     # "language": "EN" or " hi " typed by hand would be sent to Whisper as-is and fail; blank means auto
     s.language = s.language.strip().lower() or "auto"
+    # "engine": "Groq" or "pill_position": "Top" typed by hand would never match "groq" / "top" and
+    # silently pick the other choice; an unknown value falls back to the default
+    base = Settings()
+    for key, choices in CHOICES.items():
+        value = getattr(s, key).strip().lower()
+        setattr(s, key, value if value in choices else getattr(base, key))
 
 
 class SettingsStore:

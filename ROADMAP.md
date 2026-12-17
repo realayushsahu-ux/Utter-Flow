@@ -102,3 +102,4 @@ When nothing is left, each run finds one small real improvement (a bug, a missin
 - [x] 79. Settings: a hand-typed Command Mode preset in settings.json ("rate it": 5) is read as text and a null one is dropped, instead of crashing the Settings page
 - [x] 80. Settings: a hand-typed style in settings.json ("work": "Casual", "very casual") is read as that style instead of silently falling back to formal; an unknown one is dropped
 - [x] 81. Settings: a hand-typed language in settings.json ("EN", " Hinglish ", or blank) is read as "en" / "hinglish" / auto-detect, instead of being sent to Whisper as-is and failing
+- [x] 82. Settings: a hand-typed engine, AI provider or pill position in settings.json ("Groq", "Top") is read as that choice instead of silently using the other one; an unknown word falls back to the default
