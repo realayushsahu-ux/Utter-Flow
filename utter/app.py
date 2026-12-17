@@ -178,6 +178,7 @@ class UtterApp:
         self.window = MainWindow(self)
         self.window.settings_page.changed.connect(self._setting_changed)
         self._make_tray()
+        self._listen_for_show_requests()
 
         self.mode = "dictate"
         self.ctx = ("", "", "other")
@@ -297,7 +298,26 @@ class UtterApp:
                                   f"Hold {pretty_combo(settings.s.hotkey)} in any app to dictate.",
                                   app_icon(), 3500)
 
+    def _listen_for_show_requests(self) -> None:
+        """Opening Utter (shortcut, Start menu) while it already runs sends 'show' here."""
+        from PySide6.QtNetwork import QLocalServer
+        from .guardian import SHOW_SERVER
+        self._show_server = QLocalServer()
+        QLocalServer.removeServer(SHOW_SERVER)
+        if not self._show_server.listen(SHOW_SERVER):
+            log("show-window listener failed: " + self._show_server.errorString())
+            return
+
+        def on_connection():
+            sock = self._show_server.nextPendingConnection()
+            if sock is not None:
+                sock.disconnected.connect(sock.deleteLater)
+            self.show_window()
+        self._show_server.newConnection.connect(on_connection)
+
     def show_window(self) -> None:
+        if self.window.isMinimized():
+            self.window.showNormal()
         self.window.show()
         self.window.raise_()
         self.window.activateWindow()
@@ -495,6 +515,8 @@ def main() -> int:
         # shortcut away from the real Utter (slow offline text, no history). Refuse to run.
         return 0
     if system.already_running():
+        from .guardian import ask_running_app_to_show
+        ask_running_app_to_show()
         return 0
     install_crash_logging()
     log(f"Utter {__version__} started")

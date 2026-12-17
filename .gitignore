@@ -17,3 +17,6 @@ history.db
 *.key
 *.pem
 secrets*
+
+# local shortcut to the installed app (contains a personal path)
+*.lnk

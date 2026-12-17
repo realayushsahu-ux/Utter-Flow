@@ -42,6 +42,24 @@ def _guardian_already_running() -> bool:
         return False
 
 
+SHOW_SERVER = "UtterShowWindow"                 # QLocalServer name in the running app
+SHOW_PIPE = r"\\.\pipe" + "\\" + SHOW_SERVER
+
+
+def ask_running_app_to_show(pipe: str = SHOW_PIPE) -> bool:
+    """Tell the Utter that is already running to bring its window to the front."""
+    try:
+        ctypes.windll.user32.AllowSetForegroundWindow(-1)   # let it come to the front
+    except Exception:
+        pass
+    try:
+        with open(pipe, "wb") as f:
+            f.write(b"show\n")
+        return True
+    except OSError:
+        return False
+
+
 def child_command(argv: list[str]) -> list[str]:
     """Same program, plus --child. Works for the built Utter.exe and for `pythonw run_utter.py`."""
     extra = [a for a in argv[1:] if a != CHILD_FLAG]
@@ -62,6 +80,7 @@ def should_restart(exit_code: int, recent: list[float], now: float) -> bool:
 def run(argv: list[str] | None = None, popen=subprocess.Popen, sleep=time.sleep) -> int:
     argv = list(argv if argv is not None else sys.argv)
     if _guardian_already_running():
+        ask_running_app_to_show()      # clicking Utter again opens the window, like any app
         return 0
     cmd = child_command(argv)
     recent: list[float] = []
