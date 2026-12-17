@@ -98,3 +98,4 @@ When nothing is left, each run finds one small real improvement (a bug, a missin
 - [x] 75. Fillers: remove "uh-huh" whole, instead of dropping only "uh" and leaving "-huh" in the text
 - [x] 76. Settings: a number typed into settings.json's dictionary, replacements or snippets ("my pin": 1234) is read as text instead of crashing dictation
 - [x] 77. Dictionary import: skip null, true/false and list entries in a backup file instead of adding them as the text "None" / "True" (numbers are still read as text)
+- [x] 78. Settings: a hand-typed app name in settings.json's custom_apps ("work": "Figma.exe") is read as a one-item list of process names, so "fig" is not matched inside "figma" and "Add app" cannot crash

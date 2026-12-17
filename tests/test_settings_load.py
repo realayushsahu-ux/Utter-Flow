@@ -53,3 +53,13 @@ def test_numbers_in_vocab_become_text(tmp_path, monkeypatch):
     from utter import formatter
     assert formatter.format_text("my pin", s) == "1234"
     assert formatter.format_text("say one now", s, "casual") == "Say 1 now"
+
+
+def test_hand_typed_custom_apps_are_cleaned(tmp_path, monkeypatch):
+    s = _load(tmp_path, monkeypatch, {"custom_apps": {
+        "work": "Figma.exe", "personal": ["DemoChat", "demochat.exe", 7, None, "  "],
+        "email": None, "nowhere": ["demoapp"]}})
+    assert s.custom_apps == {"work": ["figma"], "personal": ["demochat"], "email": []}
+    from utter.system import categorize
+    assert categorize("figma", "", s.custom_apps) == "work"
+    assert categorize("fig", "", s.custom_apps) == "other"   # not a substring match inside "figma"

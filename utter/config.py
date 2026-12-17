@@ -134,11 +134,20 @@ def _as_text(value) -> str | None:
 
 
 def _clean_vocab(s: Settings) -> None:
-    """Dictionary words, replacements and snippets must be text, or dictation crashes on them."""
+    """Dictionary words, replacements, snippets and custom app names must be text, or dictation crashes on them."""
     s.dictionary = [w for w in map(_as_text, s.dictionary) if w is not None]
     for key in ("replacements", "snippets"):
         setattr(s, key, {k: v for k, v in ((k, _as_text(v)) for k, v in getattr(s, key).items())
                          if v is not None})
+    # "custom_apps": {"work": "Figma.exe"} typed by hand: one name becomes a one-item list of
+    # process names, so "fig" isn't matched inside "figma" and "Add app" can't crash on a string
+    apps = {}
+    for cat, names in s.custom_apps.items():
+        if cat in CATEGORIES:
+            names = [names] if isinstance(names, str) else names if isinstance(names, list) else []
+            keys = [app_key(n) for n in names if isinstance(n, str)]
+            apps[cat] = list(dict.fromkeys(k for k in keys if k))
+    s.custom_apps = apps
 
 
 class SettingsStore:
