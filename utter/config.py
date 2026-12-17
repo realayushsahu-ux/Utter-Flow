@@ -135,7 +135,7 @@ def _as_text(value) -> str | None:
 
 def _clean_vocab(s: Settings) -> None:
     """Dictionary words, replacements, snippets, Command presets and custom app names must be text,
-    or dictation (and the Settings page) crashes on them."""
+    or dictation (and the Settings page) crashes on them. Styles and the language code are tidied too."""
     s.dictionary = [w for w in map(_as_text, s.dictionary) if w is not None]
     for key in ("replacements", "snippets", "command_presets"):
         setattr(s, key, {k: v for k, v in ((k, _as_text(v)) for k, v in getattr(s, key).items())
@@ -157,6 +157,8 @@ def _clean_vocab(s: Settings) -> None:
         if style in STYLES:
             styles[cat] = style
     s.styles = styles
+    # "language": "EN" or " hi " typed by hand would be sent to Whisper as-is and fail; blank means auto
+    s.language = s.language.strip().lower() or "auto"
 
 
 class SettingsStore:

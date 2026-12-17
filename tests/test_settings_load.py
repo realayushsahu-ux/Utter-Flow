@@ -82,3 +82,15 @@ def test_hand_typed_styles_are_cleaned(tmp_path, monkeypatch):
     from utter import formatter
     assert formatter.format_text("see you soon", s, s.styles["personal"]) == "see you soon"
     assert formatter.format_text("see you soon", s, s.styles.get("other", "formal")) == "See you soon"
+
+
+def test_hand_typed_language_is_cleaned(tmp_path, monkeypatch):
+    from utter import transcriber
+    s = _load(tmp_path, monkeypatch, {"language": " EN "})
+    assert s.language == "en"
+    assert transcriber.whisper_lang(s) == "en"
+    s = _load(tmp_path, monkeypatch, {"language": "Hinglish"})
+    assert transcriber.whisper_lang(s) == "hi"
+    s = _load(tmp_path, monkeypatch, {"language": "  "})
+    assert s.language == "auto"
+    assert transcriber.whisper_lang(s) is None

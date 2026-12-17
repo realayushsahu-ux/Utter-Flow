@@ -101,3 +101,4 @@ When nothing is left, each run finds one small real improvement (a bug, a missin
 - [x] 78. Settings: a hand-typed app name in settings.json's custom_apps ("work": "Figma.exe") is read as a one-item list of process names, so "fig" is not matched inside "figma" and "Add app" cannot crash
 - [x] 79. Settings: a hand-typed Command Mode preset in settings.json ("rate it": 5) is read as text and a null one is dropped, instead of crashing the Settings page
 - [x] 80. Settings: a hand-typed style in settings.json ("work": "Casual", "very casual") is read as that style instead of silently falling back to formal; an unknown one is dropped
+- [x] 81. Settings: a hand-typed language in settings.json ("EN", " Hinglish ", or blank) is read as "en" / "hinglish" / auto-detect, instead of being sent to Whisper as-is and failing
