@@ -63,3 +63,12 @@ def test_hand_typed_custom_apps_are_cleaned(tmp_path, monkeypatch):
     from utter.system import categorize
     assert categorize("figma", "", s.custom_apps) == "work"
     assert categorize("fig", "", s.custom_apps) == "other"   # not a substring match inside "figma"
+
+
+def test_hand_typed_command_presets_are_text(tmp_path, monkeypatch):
+    s = _load(tmp_path, monkeypatch, {"command_presets": {
+        "shorter": "Make this shorter.", "rate it": 5, "broken": None, "list": ["a"]}})
+    assert s.command_presets == {"shorter": "Make this shorter.", "rate it": "5"}
+    from utter import ai
+    assert ai.expand_preset("Rate it.", s.command_presets) == "5"
+    assert ai.expand_preset("Broken.", s.command_presets) == "Broken."

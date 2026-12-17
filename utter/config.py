@@ -134,9 +134,10 @@ def _as_text(value) -> str | None:
 
 
 def _clean_vocab(s: Settings) -> None:
-    """Dictionary words, replacements, snippets and custom app names must be text, or dictation crashes on them."""
+    """Dictionary words, replacements, snippets, Command presets and custom app names must be text,
+    or dictation (and the Settings page) crashes on them."""
     s.dictionary = [w for w in map(_as_text, s.dictionary) if w is not None]
-    for key in ("replacements", "snippets"):
+    for key in ("replacements", "snippets", "command_presets"):
         setattr(s, key, {k: v for k, v in ((k, _as_text(v)) for k, v in getattr(s, key).items())
                          if v is not None})
     # "custom_apps": {"work": "Figma.exe"} typed by hand: one name becomes a one-item list of
