@@ -97,12 +97,17 @@ def apply_spoken_punctuation(text: str) -> str:
     return text
 
 
+# a capital later in the word ("iPhone", "eBay", "AI", "OpenAI"): its case is its own,
+# so the start of a sentence never changes it
+_OWN_CASE = r"(?!\w\w*[A-Z])"
+
+
 def apply_newlines(text: str) -> str:
     text = _NEWPARA_RE.sub("\n\n", text)
     text = _NEWLINE_RE.sub("\n", text)
     text = _BULLET_RE.sub("\n- ", text)
     # capitalise the start of each new line (and of each bullet)
-    return re.sub(r"(\n+(?:- )?)([a-z])", lambda m: m.group(1) + m.group(2).upper(), text)
+    return re.sub(r"(\n+(?:- )?)" + _OWN_CASE + r"([a-z])", lambda m: m.group(1) + m.group(2).upper(), text)
 
 
 def apply_replacements(text: str, replacements: dict) -> str:
@@ -179,12 +184,12 @@ def tidy(text: str) -> str:
     text = re.sub(r",\s*([!?]|\.(?!\w))", r"\1", text)
     text = re.sub(r"^(?:[,\s]|\.(?!\w)|(?<=[,.])\.)+", "", text)
     # "i.e.", "e.g.", "a.m."/"p.m." and a pause "..." are not sentence ends, so the next word keeps its case
-    text = re.sub(_NOT_ABBR + r"(?<!\.\.)([.!?])\s+([a-z])",
+    text = re.sub(_NOT_ABBR + r"(?<!\.\.)([.!?])\s+" + _OWN_CASE + r"([a-z])",
                   lambda m: m.group(1) + " " + m.group(2).upper(), text)
     text = re.sub(r"\bi\b(?!\.e\.)", "I", text)
     text = re.sub(r"\bi'(m|ll|ve|d)\b", lambda m: "I'" + m.group(1), text)
     text = text.strip()
-    if text and text[0].islower():
+    if text and text[0].islower() and re.match(_OWN_CASE, text):
         text = text[0].upper() + text[1:]
     return text
 
@@ -201,7 +206,7 @@ def apply_style(text: str, style: str) -> str:
     elif style == "very_casual":
         # lowercase the start of the text, of each sentence and of each new line
         # (before the stops go, so "Done. See you" -> "done see you", not "done See you")
-        text = re.sub(r"(^|" + _NOT_ABBR + r"[.!?]\s+|\n)(\w)",
+        text = re.sub(r"(^|" + _NOT_ABBR + r"[.!?]\s+|\n)" + _OWN_CASE + r"(\w)",
                       lambda m: m.group(1) + m.group(2).lower(), text)
         # no full stops (also after a number: "at 5."), but keep decimals and "i.e." / "p.m."
         text = _FULL_STOP_RE.sub("", text)

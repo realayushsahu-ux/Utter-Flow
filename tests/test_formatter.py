@@ -373,3 +373,16 @@ def test_tidy_keeps_closing_quote_after_comma():
     # an opening quote or a plain word after a comma still gets its space
     assert f.tidy('She said,"hello" to me') == 'She said, "hello" to me'
     assert f.tidy("hi,there") == "Hi, there"
+
+
+def test_words_with_their_own_capitals_keep_their_case():
+    assert f.tidy("iPhone is here. eBay too. hello") == "iPhone is here. eBay too. Hello"
+    assert f.apply_newlines("Buy list new line iPhone new line milk") == "Buy list\niPhone\nMilk"
+    assert f.apply_style("AI is great. USA won.\nOpenAI too. I agree. It's fine.", "very_casual") == \
+        "AI is great USA won\nOpenAI too i agree it's fine"
+
+
+@pytest.mark.parametrize("style", ["formal", "casual", "very_casual"])
+def test_dictionary_word_at_the_start_keeps_its_case(style):
+    s = settings(dictionary=["iPhone"])
+    assert f.format_text("iphone is charging", s, style) == "iPhone is charging"
