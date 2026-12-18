@@ -111,3 +111,4 @@ When nothing is left, each run finds one small real improvement (a bug, a missin
 - [x] 88. Tidy-up: keep the space before a smiley ("thanks :)", "see you ;-)", "great :D"), e.g. from a "smiley" -> ":)" replacement, instead of gluing it to the word before ("thanks:)")
 - [x] 89. Settings: a settings.json saved by Notepad or PowerShell as "UTF-8 with BOM" is read normally, instead of silently resetting every setting (key, dictionary, styles) to the defaults
 - [x] 90. Tidy-up: treat "etc." and "vs." as abbreviations, not sentence ends ("pens, paper, etc. and send it"), instead of capitalising the next word ("etc. And send it"); the casual styles keep their dot, like "p.m."
+- [x] 91. Fillers: remove "mm-hmm" whole, and keep "uh-oh", "ah-ha", "nuh-uh" and "a 10-mm bolt" as they are, instead of leaving half of the word behind ("-oh, the build broke", "a 10- bolt")

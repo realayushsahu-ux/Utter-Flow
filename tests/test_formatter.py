@@ -74,6 +74,18 @@ def test_uh_huh_is_removed_whole():
     assert not f.already_clean("Uh-huh that works.")
 
 
+def test_mm_hmm_is_removed_whole():
+    assert f.format_text("Mm-hmm. I agree with that.", settings()) == "I agree with that."
+    assert f.format_text("okay mm-hmm sounds good", settings()) == "Okay sounds good"
+    assert not f.already_clean("Mm-hmm I agree.")
+
+
+def test_hyphenated_words_are_not_cut_by_fillers():
+    for text in ("Uh-oh, the build broke.", "Ah-ha, found it.", "Nuh-uh, not today.", "Use a 10-mm bolt."):
+        assert f.format_text(text, settings()) == text
+        assert f.already_clean(text)
+
+
 # --- scratch that --------------------------------------------------------
 
 def test_scratch_that_drops_previous_sentence():
