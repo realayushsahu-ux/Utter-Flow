@@ -365,3 +365,11 @@ def test_tidy_keeps_the_space_before_a_word_that_starts_with_a_dot():
 ])
 def test_dot_words_survive_every_style(style, expected):
     assert f.format_text("I use .NET at work.", settings(), style) == expected
+
+
+def test_tidy_keeps_closing_quote_after_comma():
+    for text in ('"Ship it," she said, "today."', "“Wait,” he said", "See 'this,' okay", "(Yes,) okay"):
+        assert f.tidy(text) == text
+    # an opening quote or a plain word after a comma still gets its space
+    assert f.tidy('She said,"hello" to me') == 'She said, "hello" to me'
+    assert f.tidy("hi,there") == "Hi, there"

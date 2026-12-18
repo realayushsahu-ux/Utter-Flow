@@ -174,7 +174,8 @@ def tidy(text: str) -> str:
     text = re.sub(r" *\n *", "\n", text)
     # a dot that starts a word (".NET", ".env", ".5") belongs to it, so its space stays
     text = re.sub(r"\s+([,!?;:]|\.(?!\w))", r"\1", text)
-    text = re.sub(r"([,;])(?=[^\s\d])", r"\1 ", text)
+    # "hi,there" gets its space, but a closing quote or bracket stays on the comma ('"Ship it," she said')
+    text = re.sub(r"([,;])(?=[^\s\d])(?![\"'”’)\]]+(?:[\s.,!?;:]|$))", r"\1 ", text)
     text = re.sub(r",\s*([!?]|\.(?!\w))", r"\1", text)
     text = re.sub(r"^(?:[,\s]|\.(?!\w)|(?<=[,.])\.)+", "", text)
     # "i.e.", "e.g.", "a.m."/"p.m." and a pause "..." are not sentence ends, so the next word keeps its case
