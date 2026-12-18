@@ -169,6 +169,11 @@ def _clean_vocab(s: Settings) -> None:
     for key, choices in CHOICES.items():
         value = getattr(s, key).strip().lower()
         setattr(s, key, value if value in choices else getattr(base, key))
+    # A key pasted into settings.json with a space or newline breaks the Authorization header,
+    # and a blank one would still count as "has a key"; blank model names fall back to the default
+    s.groq_api_key = s.groq_api_key.strip()
+    for key in ("groq_model", "ollama_model"):
+        setattr(s, key, getattr(s, key).strip() or getattr(base, key))
 
 
 class SettingsStore:

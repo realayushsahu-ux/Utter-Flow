@@ -113,3 +113,15 @@ def test_hand_typed_choices_are_cleaned(tmp_path, monkeypatch):
     s = _load(tmp_path, monkeypatch, {"engine": "cloud", "ai_provider": "", "pill_position": "left"})
     base = config.Settings()
     assert (s.engine, s.ai_provider, s.pill_position) == (base.engine, base.ai_provider, base.pill_position)
+
+
+def test_hand_typed_key_and_model_names_are_trimmed(tmp_path, monkeypatch):
+    # a newline or space around the key would make the Authorization header invalid
+    s = _load(tmp_path, monkeypatch, {"groq_api_key": " gsk_demo123\n", "groq_model": " whisper-large-v3 ",
+                                      "ollama_model": "llama3.2:3b\n"})
+    assert (s.groq_api_key, s.groq_model, s.ollama_model) == ("gsk_demo123", "whisper-large-v3", "llama3.2:3b")
+    # a blank key means "no key"; blank model names fall back to the defaults
+    s = _load(tmp_path, monkeypatch, {"groq_api_key": "   ", "groq_model": " ", "ollama_model": ""})
+    base = config.Settings()
+    assert s.groq_api_key == ""
+    assert (s.groq_model, s.ollama_model) == (base.groq_model, base.ollama_model)
