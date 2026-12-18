@@ -404,3 +404,18 @@ def test_smiley_keeps_its_space():
 def test_smiley_from_a_replacement(style, expected):
     s = settings(replacements={"smiley": ":)"})
     assert f.format_text("thanks a lot smiley", s, style) == expected
+
+
+def test_etc_and_vs_do_not_end_a_sentence():
+    assert f.tidy("bring pens, paper, etc. and send the list") == "Bring pens, paper, etc. and send the list"
+    assert f.tidy("compare python vs. java . then pick one") == "Compare python vs. java. Then pick one"
+    # a new sentence that Whisper already capitalised stays one
+    assert f.tidy("Bring pens, etc. Then call me.") == "Bring pens, etc. Then call me."
+    # only the whole word counts, not a word that ends the same way
+    assert f.tidy("check the revs. then stop") == "Check the revs. Then stop"
+
+
+def test_casual_styles_keep_the_dot_of_etc_and_vs():
+    assert f.apply_style("Bring pens, etc.", "casual") == "Bring pens, etc."
+    assert f.apply_style("Bring pens, etc. and call me.", "casual") == "Bring pens, etc. and call me"
+    assert f.apply_style("Python vs. Java today.", "very_casual") == "python vs. Java today"

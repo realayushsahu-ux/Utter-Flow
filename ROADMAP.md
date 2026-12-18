@@ -110,3 +110,4 @@ When nothing is left, each run finds one small real improvement (a bug, a missin
 - [x] 87. Tidy-up: keep the case of words with their own capitals at the start of a sentence ("iPhone", "eBay", and "AI" / "OpenAI" in the very casual style) instead of writing "IPhone" or "aI"
 - [x] 88. Tidy-up: keep the space before a smiley ("thanks :)", "see you ;-)", "great :D"), e.g. from a "smiley" -> ":)" replacement, instead of gluing it to the word before ("thanks:)")
 - [x] 89. Settings: a settings.json saved by Notepad or PowerShell as "UTF-8 with BOM" is read normally, instead of silently resetting every setting (key, dictionary, styles) to the defaults
+- [x] 90. Tidy-up: treat "etc." and "vs." as abbreviations, not sentence ends ("pens, paper, etc. and send it"), instead of capitalising the next word ("etc. And send it"); the casual styles keep their dot, like "p.m."

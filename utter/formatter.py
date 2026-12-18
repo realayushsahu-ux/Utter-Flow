@@ -168,8 +168,9 @@ def expand_inline_snippets(text: str, snippets: dict) -> str:
     return rx.sub(lambda m: fill_snippet_vars(items[m.lastindex - 1][1]), text)
 
 
-# a dot right after "i.e", "e.g", "a.m" or "p.m" ends the abbreviation, not the sentence
-_NOT_ABBR = r"(?<!\b[iI]\.[eE])(?<!\b[eE]\.[gG])(?<!\b[aApP]\.[mM])"
+# a dot right after "i.e", "e.g", "a.m", "p.m", "etc" or "vs" ends the abbreviation, not the sentence
+_NOT_ABBR = (r"(?<!\b[iI]\.[eE])(?<!\b[eE]\.[gG])(?<!\b[aApP]\.[mM])"
+             r"(?<!\b[eE][tT][cC])(?<!\b[vV][sS])")
 # a full stop that ends a sentence: not part of "...", a decimal ("3.5") or "i.e." / "p.m."
 _FULL_STOP_RE = re.compile(r"(?<!\.)" + _NOT_ABBR + r"\.(?=\s|$)")
 
@@ -187,7 +188,7 @@ def tidy(text: str) -> str:
     text = re.sub(r"(?!(?<!\S)" + _SMILEY + r")([,;])(?=[^\s\d])(?![\"'”’)\]]+(?:[\s.,!?;:]|$))", r"\1 ", text)
     text = re.sub(r",\s*([!?]|\.(?!\w))", r"\1", text)
     text = re.sub(r"^(?:[,\s]|\.(?!\w)|(?<=[,.])\.)+", "", text)
-    # "i.e.", "e.g.", "a.m."/"p.m." and a pause "..." are not sentence ends, so the next word keeps its case
+    # "i.e.", "e.g.", "a.m."/"p.m.", "etc.", "vs." and a pause "..." are not sentence ends, so the next word keeps its case
     text = re.sub(_NOT_ABBR + r"(?<!\.\.)([.!?])\s+" + _OWN_CASE + r"([a-z])",
                   lambda m: m.group(1) + " " + m.group(2).upper(), text)
     text = re.sub(r"\bi\b(?!\.e\.)", "I", text)
