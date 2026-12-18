@@ -174,13 +174,17 @@ _NOT_ABBR = r"(?<!\b[iI]\.[eE])(?<!\b[eE]\.[gG])(?<!\b[aApP]\.[mM])"
 _FULL_STOP_RE = re.compile(r"(?<!\.)" + _NOT_ABBR + r"\.(?=\s|$)")
 
 
+# a typed smiley (":)", ";-)", ":D"), e.g. from a replacement "smiley" -> ":)"; not "://" or ":(a)"
+_SMILEY = r"[:;]-?[()DPp/|](?![\w/])"
+
+
 def tidy(text: str) -> str:
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r" *\n *", "\n", text)
-    # a dot that starts a word (".NET", ".env", ".5") belongs to it, so its space stays
-    text = re.sub(r"\s+([,!?;:]|\.(?!\w))", r"\1", text)
+    # a dot that starts a word (".NET", ".env", ".5") belongs to it, so its space stays, like the one before a smiley
+    text = re.sub(r"\s+(?!" + _SMILEY + r")([,!?;:]|\.(?!\w))", r"\1", text)
     # "hi,there" gets its space, but a closing quote or bracket stays on the comma ('"Ship it," she said')
-    text = re.sub(r"([,;])(?=[^\s\d])(?![\"'”’)\]]+(?:[\s.,!?;:]|$))", r"\1 ", text)
+    text = re.sub(r"(?!(?<!\S)" + _SMILEY + r")([,;])(?=[^\s\d])(?![\"'”’)\]]+(?:[\s.,!?;:]|$))", r"\1 ", text)
     text = re.sub(r",\s*([!?]|\.(?!\w))", r"\1", text)
     text = re.sub(r"^(?:[,\s]|\.(?!\w)|(?<=[,.])\.)+", "", text)
     # "i.e.", "e.g.", "a.m."/"p.m." and a pause "..." are not sentence ends, so the next word keeps its case

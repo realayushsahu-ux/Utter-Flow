@@ -108,3 +108,4 @@ When nothing is left, each run finds one small real improvement (a bug, a missin
 - [x] 85. Tidy-up: keep the space before a word that starts with a dot ("I use .NET", "the .env file", "a .5 mm gap") instead of gluing it to the word before ("use.NET") or dropping the dot at the start of the text
 - [x] 86. Tidy-up: keep a closing quote or bracket right after a comma ('"Ship it," she said') instead of adding a space before it ('"Ship it, " she said')
 - [x] 87. Tidy-up: keep the case of words with their own capitals at the start of a sentence ("iPhone", "eBay", and "AI" / "OpenAI" in the very casual style) instead of writing "IPhone" or "aI"
+- [x] 88. Tidy-up: keep the space before a smiley ("thanks :)", "see you ;-)", "great :D"), e.g. from a "smiley" -> ":)" replacement, instead of gluing it to the word before ("thanks:)")

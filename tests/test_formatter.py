@@ -386,3 +386,21 @@ def test_words_with_their_own_capitals_keep_their_case():
 def test_dictionary_word_at_the_start_keeps_its_case(style):
     s = settings(dictionary=["iPhone"])
     assert f.format_text("iphone is charging", s, style) == "iPhone is charging"
+
+
+def test_smiley_keeps_its_space():
+    for text in ("Thanks :)", "See you ;-)", "Great ;D", "Oh no :( see you", "Ok\n:)"):
+        assert f.tidy(text) == text
+    # ordinary colons and semicolons are still tidied
+    assert f.tidy("Options : (a) and (b) ; done") == "Options: (a) and (b); done"
+    assert f.tidy("First;Do it") == "First; Do it"
+
+
+@pytest.mark.parametrize("style, expected", [
+    ("formal", "Thanks a lot :)"),
+    ("casual", "Thanks a lot :)"),
+    ("very_casual", "thanks a lot :)"),
+])
+def test_smiley_from_a_replacement(style, expected):
+    s = settings(replacements={"smiley": ":)"})
+    assert f.format_text("thanks a lot smiley", s, style) == expected
