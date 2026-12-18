@@ -105,3 +105,4 @@ When nothing is left, each run finds one small real improvement (a bug, a missin
 - [x] 82. Settings: a hand-typed engine, AI provider or pill position in settings.json ("Groq", "Top") is read as that choice instead of silently using the other one; an unknown word falls back to the default
 - [x] 83. Treat Whisper echoing back its whole style hint plus the dictionary words ("... theek hai? Utter, Kubernetes.") on a silent clip as "nothing heard" instead of typing it
 - [x] 84. Settings: a hand-typed Groq key or model name in settings.json with a space or newline (" gsk_...\n") is trimmed, so the key is not sent as a broken header; a blank key counts as no key and a blank model name uses the default
+- [x] 85. Tidy-up: keep the space before a word that starts with a dot ("I use .NET", "the .env file", "a .5 mm gap") instead of gluing it to the word before ("use.NET") or dropping the dot at the start of the text

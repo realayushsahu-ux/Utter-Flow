@@ -342,3 +342,26 @@ def test_casual_drops_final_period_despite_decimals():
     # an abbreviation at the end or an earlier sentence keeps the stops
     assert f.apply_style("Done. See you at 5 p.m.", "casual") == "Done. See you at 5 p.m."
     assert f.apply_style("Hello. Wait...", "casual") == "Hello. Wait..."
+
+
+def test_tidy_keeps_the_space_before_a_word_that_starts_with_a_dot():
+    assert f.tidy("i use .NET at work") == "I use .NET at work"
+    assert f.tidy("open the .env file , then close it .") == "Open the .env file, then close it."
+    assert f.tidy("leave a .5 mm gap") == "Leave a .5 mm gap"
+    assert f.tidy("Node, .NET and Go") == "Node, .NET and Go"
+    assert f.tidy(".NET is good") == ".NET is good"
+    assert f.tidy("files:\n.env\n.gitignore") == "Files:\n.env\n.gitignore"
+    # stray punctuation is still cleaned up
+    assert f.tidy("he left . then i left") == "He left. Then I left"
+    assert f.tidy("wait ... what") == "Wait... what"
+    assert f.tidy(", . so we go") == "So we go"
+    assert f.tidy("...so we go") == "So we go"
+
+
+@pytest.mark.parametrize("style, expected", [
+    ("formal", "I use .NET at work."),
+    ("casual", "I use .NET at work"),
+    ("very_casual", "i use .NET at work"),
+])
+def test_dot_words_survive_every_style(style, expected):
+    assert f.format_text("I use .NET at work.", settings(), style) == expected
