@@ -199,8 +199,20 @@ HALLUCINATIONS = {
 }
 
 
-def is_hallucination(text: str) -> bool:
-    return text.strip().lower() in HALLUCINATIONS
+def is_hallucination(text: str, s=None) -> bool:
+    """True for text Whisper makes up on silence. With settings, this includes an echo of the
+    whole style hint plus its word list ("... theek hai? Utter, Kubernetes."), not only the hint."""
+    t = text.strip().lower()
+    if t in HALLUCINATIONS:
+        return True
+    if s is None:
+        return False
+    for hint in (HINGLISH_HINT.lower(), ENGLISH_HINT.lower()):
+        if t.startswith(hint):
+            rest = [w.strip(" .,") for w in t[len(hint):].split(",")]
+            words = {w.lower() for w in ["Utter"] + list(s.dictionary) + list(s.replacements.values())}
+            return all(w in words for w in rest if w)
+    return False
 
 
 LONG_CLIP_SECONDS = 20.0

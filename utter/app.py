@@ -410,7 +410,7 @@ class UtterApp:
             t0 = time.time()
             raw = self.transcriber.transcribe(pcm, s)
             t1 = time.time()
-            if not raw or is_hallucination(raw):
+            if not raw or is_hallucination(raw, s):
                 self.b.failed.emit("quiet")
                 return
             raw = strip_trailing_hallucination(raw, seconds)
