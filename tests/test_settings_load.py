@@ -125,3 +125,17 @@ def test_hand_typed_key_and_model_names_are_trimmed(tmp_path, monkeypatch):
     base = config.Settings()
     assert s.groq_api_key == ""
     assert (s.groq_model, s.ollama_model) == (base.groq_model, base.ollama_model)
+
+
+def test_file_saved_with_a_bom_is_still_read(tmp_path, monkeypatch):
+    # Notepad's "UTF-8 with BOM" or PowerShell's Out-File puts a BOM in front of the JSON
+    f = tmp_path / "settings.json"
+    f.write_text(json.dumps({"dictionary": ["Kubernetes", "दिल्ली"], "sounds": False}, ensure_ascii=False), "utf-8-sig")
+    monkeypatch.setattr(config, "SETTINGS_FILE", f)
+    store = config.SettingsStore()
+    assert store.s.dictionary == ["Kubernetes", "दिल्ली"]
+    assert store.s.sounds is False
+    # saving writes plain UTF-8 again, and it loads the same
+    store.save()
+    assert not f.read_bytes().startswith(b"\xef\xbb\xbf")
+    assert config.SettingsStore().s == store.s

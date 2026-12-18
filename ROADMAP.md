@@ -109,3 +109,4 @@ When nothing is left, each run finds one small real improvement (a bug, a missin
 - [x] 86. Tidy-up: keep a closing quote or bracket right after a comma ('"Ship it," she said') instead of adding a space before it ('"Ship it, " she said')
 - [x] 87. Tidy-up: keep the case of words with their own capitals at the start of a sentence ("iPhone", "eBay", and "AI" / "OpenAI" in the very casual style) instead of writing "IPhone" or "aI"
 - [x] 88. Tidy-up: keep the space before a smiley ("thanks :)", "see you ;-)", "great :D"), e.g. from a "smiley" -> ":)" replacement, instead of gluing it to the word before ("thanks:)")
+- [x] 89. Settings: a settings.json saved by Notepad or PowerShell as "UTF-8 with BOM" is read normally, instead of silently resetting every setting (key, dictionary, styles) to the defaults

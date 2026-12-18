@@ -184,7 +184,9 @@ class SettingsStore:
     def _load(self) -> Settings:
         if SETTINGS_FILE.exists():
             try:
-                data = json.loads(SETTINGS_FILE.read_text("utf-8"))
+                # utf-8-sig: Notepad or PowerShell can save the file with a BOM, which json.loads
+                # rejects, and every setting (key, dictionary...) would silently go back to defaults
+                data = json.loads(SETTINGS_FILE.read_text("utf-8-sig"))
                 base = Settings()
                 for k, v in data.items():
                     if hasattr(base, k) and _same_kind(getattr(base, k), v):
