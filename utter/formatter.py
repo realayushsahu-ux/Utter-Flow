@@ -10,7 +10,10 @@ from datetime import datetime
 FILLERS = (r"\b(?<!nuh-)(?:uh-huh|mm+-h*m+|u+m+|u+h+m*|e+r+m+|a+h+|h+m+|(?<!\d[ -])mm+)\b"
            r"(?!-(?:oh|ha)\b)")
 _FILLER_RE = re.compile(r"[,\s]*" + FILLERS + r"[,.]?", re.IGNORECASE)
-_SCRATCH_RE = re.compile(r"[,.]?\s*\b(?:scratch that|delete that)\b[,.!]?", re.IGNORECASE)
+# "delete that" is also everyday speech ("can you delete that file?", "please delete that."), so it is
+# only a command when it stands alone between punctuation: "Meet at 5. Delete that. Meet at 6."
+_SCRATCH_RE = re.compile(r"[,.]?\s*\bscratch that\b[,.!]?"
+                         r"|(?:^|[,.]|(?<=[!?…]))\s*\bdelete that\b(?:[,.!]|\s*$)", re.IGNORECASE)
 _NEWPARA_RE = re.compile(r"[,.]?\s*\bnew paragraph\b[,.]?\s*", re.IGNORECASE)
 _NEWLINE_RE = re.compile(r"[,.]?\s*\b(?:new line|next line)\b[,.]?\s*", re.IGNORECASE)
 # "bullet point" starts a "- " list line; a preceding "new line" merges into it

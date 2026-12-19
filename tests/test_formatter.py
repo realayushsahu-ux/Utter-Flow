@@ -98,6 +98,27 @@ def test_delete_that_keeps_earlier_sentences():
     assert f.format_text(raw, settings()) == "Hi team. The demo is Tuesday."
 
 
+@pytest.mark.parametrize("raw", [
+    "Can you delete that file?",
+    "The demo is Monday. Please delete that old photo.",
+    "The demo is Monday. Delete that old photo.",
+    "Please don't delete that.",
+    "Should I delete that?",
+])
+def test_delete_that_inside_a_sentence_is_kept(raw):
+    assert f.format_text(raw, settings()) == raw
+
+
+@pytest.mark.parametrize("raw, out", [
+    ("Meet at 5, delete that, meet at 6.", "Meet at 6."),
+    ("Is it Monday? Delete that. Is it Tuesday?", "Is it Tuesday?"),
+    ("Hi team. The demo is Monday. Delete that", "Hi team."),
+    ("Delete that. The demo is Tuesday.", "The demo is Tuesday."),
+])
+def test_delete_that_on_its_own_is_a_command(raw, out):
+    assert f.format_text(raw, settings()) == out
+
+
 def test_scratch_ignored_without_voice_commands():
     out = f.format_text("Hello. Scratch that.", settings(voice_commands=False))
     assert "Scratch that" in out
