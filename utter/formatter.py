@@ -14,10 +14,15 @@ _FILLER_RE = re.compile(r"[,\s]*" + FILLERS + r"[,.]?", re.IGNORECASE)
 # only a command when it stands alone between punctuation: "Meet at 5. Delete that. Meet at 6."
 _SCRATCH_RE = re.compile(r"[,.]?\s*\bscratch that\b[,.!]?"
                          r"|(?:^|[,.]|(?<=[!?…]))\s*\bdelete that\b(?:[,.!]|\s*$)", re.IGNORECASE)
-_NEWPARA_RE = re.compile(r"[,.]?\s*\bnew paragraph\b[,.]?\s*", re.IGNORECASE)
-_NEWLINE_RE = re.compile(r"[,.]?\s*\b(?:new line|next line)\b[,.]?\s*", re.IGNORECASE)
+# "a new line of shoes", "read the next line" or "add a bullet point about pricing" talk about a line,
+# so after one of these words it is not a command. A capital "A" only counts at the start of a sentence:
+# "Take option A new line" is still a command.
+_NOT_A_THING = (r"(?<!\b(?-i:a) )(?<!^A )(?<![.!?] A )(?<!\bthe )(?<!\bmy )(?<!\bour )(?<!\byour )"
+                r"(?<!\beach )(?<!\bevery )")
+_NEWPARA_RE = re.compile(r"[,.]?\s*\b" + _NOT_A_THING + r"new paragraph\b[,.]?\s*", re.IGNORECASE)
+_NEWLINE_RE = re.compile(r"[,.]?\s*\b" + _NOT_A_THING + r"(?:new line|next line)\b[,.]?\s*", re.IGNORECASE)
 # "bullet point" starts a "- " list line; a preceding "new line" merges into it
-_BULLET_RE = re.compile(r"\n?[ \t]*,?[ \t]*\bbullet point\b[,.:]?[ \t]*", re.IGNORECASE)
+_BULLET_RE = re.compile(r"\n?[ \t]*,?[ \t]*\b" + _NOT_A_THING + r"bullet point\b[,.:]?[ \t]*", re.IGNORECASE)
 _SENT_END = re.compile(r"(?<=[.!?])\s+")
 _SPOKEN_PUNCT = [
     (re.compile(r"\s*[,.!?]?\s*\b(?:" + words + r")\b[,.!?]?", re.IGNORECASE), mark)

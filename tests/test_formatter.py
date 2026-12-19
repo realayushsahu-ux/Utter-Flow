@@ -135,6 +135,27 @@ def test_next_line_alias():
     assert f.apply_newlines("one next line two") == "one\nTwo"
 
 
+@pytest.mark.parametrize("raw", [
+    "We launched a new line of shoes.",
+    "A new line of shoes is out. A new line of bags is next.",
+    "Please read the next line carefully.",
+    "Start the new paragraph with a quote.",
+    "Add a bullet point about pricing.",
+    "Put a comma after each bullet point.",
+])
+def test_line_words_inside_a_sentence_are_kept(raw):
+    assert f.format_text(raw, settings()) == raw
+
+
+@pytest.mark.parametrize("raw, out", [
+    ("Take option A new line take option B", "Take option A\nTake option B"),
+    ("Send the demo, new line, call the team", "Send the demo\nCall the team"),
+    ("Hi team. New paragraph. The demo is Monday.", "Hi team\n\nThe demo is Monday."),
+])
+def test_line_words_on_their_own_are_commands(raw, out):
+    assert f.format_text(raw, settings()) == out
+
+
 def test_bullet_point_starts_list_lines():
     out = f.format_text("shopping list. bullet point milk bullet point eggs", settings())
     assert out == "Shopping list.\n- Milk\n- Eggs"
