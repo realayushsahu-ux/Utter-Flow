@@ -328,6 +328,23 @@ def test_spoken_punctuation_absorbs_whisper_punctuation():
     assert f.format_text("Hello, comma, how are you? Question mark.", s) == "Hello, how are you?"
 
 
+@pytest.mark.parametrize("raw", [
+    "Add a comma after the name.",
+    "The car came to a full stop.",
+    "Put the question mark at the end.",
+    "End it with an exclamation mark.",
+    "Every exclamation mark in your draft can go.",
+    "Send me comma-separated values.",
+])
+def test_spoken_punctuation_words_inside_a_sentence_are_kept(raw):
+    assert f.format_text(raw, settings(spoken_punctuation=True)) == raw
+
+
+def test_spoken_punctuation_after_option_a_is_still_a_mark():
+    s = settings(spoken_punctuation=True)
+    assert f.format_text("take option A comma not option B full stop", s) == "Take option A, not option B."
+
+
 def test_spoken_punctuation_does_not_touch_other_words():
     s = settings(spoken_punctuation=True)
     assert f.format_text("the commander made a remark", s) == "The commander made a remark"

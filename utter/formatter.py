@@ -17,15 +17,16 @@ _SCRATCH_RE = re.compile(r"[,.]?\s*\bscratch that\b[,.!]?"
 # "a new line of shoes", "read the next line" or "add a bullet point about pricing" talk about a line,
 # so after one of these words it is not a command. A capital "A" only counts at the start of a sentence:
 # "Take option A new line" is still a command.
-_NOT_A_THING = (r"(?<!\b(?-i:a) )(?<!^A )(?<![.!?] A )(?<!\bthe )(?<!\bmy )(?<!\bour )(?<!\byour )"
+_NOT_A_THING = (r"(?<!\b(?-i:a) )(?<!^A )(?<![.!?] A )(?<!\ban )(?<!\bthe )(?<!\bmy )(?<!\bour )(?<!\byour )"
                 r"(?<!\beach )(?<!\bevery )")
 _NEWPARA_RE = re.compile(r"[,.]?\s*\b" + _NOT_A_THING + r"new paragraph\b[,.]?\s*", re.IGNORECASE)
 _NEWLINE_RE = re.compile(r"[,.]?\s*\b" + _NOT_A_THING + r"(?:new line|next line)\b[,.]?\s*", re.IGNORECASE)
 # "bullet point" starts a "- " list line; a preceding "new line" merges into it
 _BULLET_RE = re.compile(r"\n?[ \t]*,?[ \t]*\b" + _NOT_A_THING + r"bullet point\b[,.:]?[ \t]*", re.IGNORECASE)
 _SENT_END = re.compile(r"(?<=[.!?])\s+")
+# "add a comma here", "came to a full stop" and "comma-separated" talk about the mark, so they stay words
 _SPOKEN_PUNCT = [
-    (re.compile(r"\s*[,.!?]?\s*\b(?:" + words + r")\b[,.!?]?", re.IGNORECASE), mark)
+    (re.compile(r"\s*[,.!?]?\s*\b" + _NOT_A_THING + r"(?:" + words + r")\b(?!-)[,.!?]?", re.IGNORECASE), mark)
     for words, mark in (
         (r"question mark", "? "),
         (r"exclamation (?:mark|point)", "! "),
