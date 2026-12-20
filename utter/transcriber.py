@@ -196,6 +196,8 @@ HALLUCINATIONS = {
     "thank you.", "thanks for watching!", "thank you for watching.", "you", ".",
     "thanks for watching.", "bye.", "subscribe.", "utter.",
     HINGLISH_HINT.lower(), ENGLISH_HINT.lower(),
+    # the same made-up lines in Hindi mode
+    "धन्यवाद", "देखने के लिए धन्यवाद", "वीडियो देखने के लिए धन्यवाद", "सब्सक्राइब करें",
 }
 
 
@@ -203,7 +205,7 @@ def is_hallucination(text: str, s=None) -> bool:
     """True for text Whisper makes up on silence. With settings, this includes an echo of the
     whole style hint plus its word list ("... theek hai? Utter, Kubernetes."), not only the hint."""
     t = text.strip().lower()
-    if t in HALLUCINATIONS:
+    if t in HALLUCINATIONS or t.rstrip(" .!।") in HALLUCINATIONS:
         return True
     if s is None:
         return False
