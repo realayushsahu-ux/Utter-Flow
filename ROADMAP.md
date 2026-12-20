@@ -120,3 +120,4 @@ When nothing is left, each run finds one small real improvement (a bug, a missin
 - [x] 97. Home: speaking speed (WPM) counts only dictated words, not the long texts Command Mode writes
 - [x] 98. AI cleanup and Command Mode: when one Groq model hits its limit (429), the next model is tried instead of giving up
 - [x] 99. AI: when every Groq model fails, the model list is fetched again next time instead of staying out of date until a restart
+- [x] 100. AI cleanup: an answer in Hindi script is ignored when the text was in Roman letters, so Hinglish stays Hinglish

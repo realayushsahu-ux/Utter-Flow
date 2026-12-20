@@ -61,3 +61,11 @@ def test_model_list_is_refreshed_after_every_model_failed(monkeypatch):
     with pytest.raises(RuntimeError):
         ai._chat("hi", s, timeout=1)
     assert ai._available is None
+
+
+def test_cleanup_never_switches_hinglish_to_hindi_script(monkeypatch):
+    said = "Kal main office thoda late aaunga"
+    monkeypatch.setattr(ai, "_chat", lambda *a, **k: "कल मैं ऑफिस थोड़ा लेट आऊंगा")
+    assert ai.polish(said, Settings(), "casual") == said
+    monkeypatch.setattr(ai, "_chat", lambda *a, **k: "Kal main office thoda late aaunga.")
+    assert ai.polish(said, Settings(), "casual") == said + "."

@@ -119,7 +119,8 @@ def polish(text: str, s, style: str) -> str:
         out = _strip_wrappers(_chat(POLISH_PROMPT.format(text=text, tone=TONES.get(style, "")), s, timeout=10),
                               text)
         # guard: reject answers that are wildly longer than the input (the model "answered" instead)
-        if out and len(out) < len(text) * 1.6 + 40:
+        # and answers that switched to Hindi script although the text was in Roman letters
+        if out and len(out) < len(text) * 1.6 + 40 and (has_devanagari(text) or not has_devanagari(out)):
             return out
     except Exception:
         pass
