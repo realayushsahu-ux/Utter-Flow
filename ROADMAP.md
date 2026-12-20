@@ -118,3 +118,4 @@ When nothing is left, each run finds one small real improvement (a bug, a missin
 - [x] 95. Hindi mode: a made-up "धन्यवाद।" on a silent recording is dropped, like "Thank you." already was
 - [x] 96. Voice commands: "nayi line" and "naya paragraph" work like "new line" and "new paragraph"; "ek nayi line likho" stays text
 - [x] 97. Home: speaking speed (WPM) counts only dictated words, not the long texts Command Mode writes
+- [x] 98. AI cleanup and Command Mode: when one Groq model hits its limit (429), the next model is tried instead of giving up

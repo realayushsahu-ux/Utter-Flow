@@ -70,7 +70,7 @@ def _groq_chat(prompt: str, s, timeout: float, smart: bool) -> str:
             body.update(reasoning_effort="none")
         r = net.groq_session().post("https://api.groq.com/openai/v1/chat/completions",
                                     headers={"Authorization": f"Bearer {s.groq_api_key}"}, json=body, timeout=timeout)
-        if r.status_code in (400, 404):      # model retired / renamed -> try the next one
+        if r.status_code in (400, 404, 429):  # retired / renamed, or this model's limit is used up -> next one
             last = r
             continue
         r.raise_for_status()
