@@ -84,6 +84,10 @@ class History:
             week_ago = time.time() - 7 * 86400
             week = self.db.execute("SELECT COALESCE(SUM(words),0) FROM dictations WHERE ts>?",
                                    (week_ago,)).fetchone()[0]
+            # Command Mode text is written by the AI, so it says nothing about how fast you speak
+            said, said_secs = self.db.execute(
+                "SELECT COALESCE(SUM(words),0), COALESCE(SUM(seconds),0) FROM dictations "
+                "WHERE mode IS NOT 'command'").fetchone()
             days = {dt.date.fromtimestamp(r[0]) for r in self.db.execute("SELECT ts FROM dictations")}
         streak, d = 0, dt.date.today()
         if d not in days:
@@ -91,7 +95,7 @@ class History:
         while d in days:
             streak += 1
             d -= dt.timedelta(days=1)
-        wpm = round(words / (secs / 60)) if secs > 5 else 0
+        wpm = round(said / (said_secs / 60)) if said_secs > 5 else 0
         # typing ~40 wpm -> time saved
         saved_min = max(0, words / 40 - secs / 60)
         return {"words": words, "wpm": wpm, "streak": streak, "count": n,
