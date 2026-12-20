@@ -116,3 +116,4 @@ When nothing is left, each run finds one small real improvement (a bug, a missin
 - [x] 93. Voice commands: "new line", "next line", "new paragraph" and "bullet point" after a word like "a" or "the" ("We launched a new line of shoes.", "Add a bullet point about pricing.") are kept as text instead of breaking the line and losing the words
 - [x] 94. Spoken punctuation: "comma", "full stop", "question mark" and "exclamation mark" after a word like "a" or "the" ("Add a comma after the name.", "The car came to a full stop."), and "comma-separated", are kept as text instead of turning into a mark and losing the words
 - [x] 95. Hindi mode: a made-up "धन्यवाद।" on a silent recording is dropped, like "Thank you." already was
+- [x] 96. Voice commands: "nayi line" and "naya paragraph" work like "new line" and "new paragraph"; "ek nayi line likho" stays text
