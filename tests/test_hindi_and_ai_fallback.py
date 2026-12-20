@@ -53,3 +53,11 @@ def test_rate_limited_model_falls_through_to_the_next(monkeypatch):
     s = Settings(ai_provider="groq", groq_api_key="test-key-not-real")
     assert ai._chat("hi", s, timeout=1) == "Clean text."
     assert used == ai.FAST_MODELS[:2]
+
+
+def test_model_list_is_refreshed_after_every_model_failed(monkeypatch):
+    _fake_groq(monkeypatch, [_Resp(404)] * len(ai.FAST_MODELS))
+    s = Settings(ai_provider="groq", groq_api_key="test-key-not-real")
+    with pytest.raises(RuntimeError):
+        ai._chat("hi", s, timeout=1)
+    assert ai._available is None

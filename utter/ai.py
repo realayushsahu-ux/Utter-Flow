@@ -61,6 +61,7 @@ def _pick(key: str, prefs: list[str]) -> list[str]:
 
 
 def _groq_chat(prompt: str, s, timeout: float, smart: bool) -> str:
+    global _available
     last = None
     for model in _pick(s.groq_api_key, SMART_MODELS if smart else FAST_MODELS):
         body = {"model": model, "temperature": 0.2, "messages": [{"role": "user", "content": prompt}]}
@@ -77,6 +78,7 @@ def _groq_chat(prompt: str, s, timeout: float, smart: bool) -> str:
         out = r.json()["choices"][0]["message"]["content"] or ""
         return re.sub(r"<think>.*?</think>", "", out, flags=re.S).strip()
     if last is not None:
+        _available = None                     # the list may be out of date: fetch it again next time
         last.raise_for_status()
     raise RuntimeError("No Groq AI model available")
 
